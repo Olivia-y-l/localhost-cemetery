@@ -1,0 +1,42 @@
+{
+  "name": "localhost-cemetery",
+  "version": "0.1.0",
+  "description": "Scan your local projects and turn the abandoned ones into a shareable graveyard report. Read-only; never deletes.",
+  "type": "module",
+  "bin": {
+    "cemetery": "bin/cemetery.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "start": "node bin/cemetery.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "git",
+    "cli",
+    "developers",
+    "projects",
+    "visualization"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "Olivia-y-l"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Olivia-y-l/localhost-cemetery.git"
+  },
+  "homepage": "https://github.com/Olivia-y-l/localhost-cemetery#readme",
+  "bugs": {
+    "url": "https://github.com/Olivia-y-l/localhost-cemetery/issues"
+  }
+}
