@@ -147,6 +147,8 @@ src/terminal.js       terminal summary
 desktop/main.cjs      Electron main process, folder picker, scan IPC, seals
 desktop/preload.cjs   narrow contextBridge API
 desktop/app/          pixel cemetery scene, interactions and annual report
+desktop/app/scene.svg hand-built pixel night scene
+desktop/app/fonts/    bundled Fusion Pixel 12px (SIL OFL 1.1)
 ```
 
 The desktop renderer never gets filesystem access. It asks the main process to scan and receives JSON through a small IPC bridge.
@@ -164,6 +166,11 @@ The desktop renderer never gets filesystem access. It asks the main process to s
 - Multiple cemetery areas for very large project roots.
 - Project-specific tombstone shapes and decorations.
 - Optional import of archived project histories.
+
+## Credits
+
+- [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) by TakWolf, SIL Open Font License 1.1. The license text is bundled at `desktop/app/fonts/OFL-fusion-pixel.txt`.
+- Language marks are small hand-drawn SVG approximations for identification, not official brand assets.
 
 ## License
 

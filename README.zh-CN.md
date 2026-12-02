@@ -147,6 +147,8 @@ src/terminal.js       终端摘要
 desktop/main.cjs      Electron 主进程、文件夹选择、扫描 IPC、封存
 desktop/preload.cjs   收窄的 contextBridge API
 desktop/app/          像素墓地场景、交互与年度报告
+desktop/app/scene.svg 手绘像素夜景
+desktop/app/fonts/    内置 Fusion Pixel 12px（SIL OFL 1.1）
 ```
 
 桌面渲染进程没有文件系统权限，只能通过一小段 IPC 桥请主进程扫描并接收 JSON。
@@ -164,6 +166,11 @@ desktop/app/          像素墓地场景、交互与年度报告
 - 项目特别多时切换多片墓园区域。
 - 每块墓碑拥有项目专属的形状和装饰。
 - 导入已归档的项目历史。
+
+## 致谢
+
+- [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font)，作者 TakWolf，SIL Open Font License 1.1，许可证随字体放在 `desktop/app/fonts/OFL-fusion-pixel.txt`。
+- 语言图标是为识别语言手绘的小型 SVG 近似图，不是官方品牌素材。
 
 ## License
 

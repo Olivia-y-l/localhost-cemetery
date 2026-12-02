@@ -30,12 +30,9 @@ const els = {
   detailsCommits: $('detailsCommits'),
   detailsHealth: $('detailsHealth'),
   detailsHealthNote: $('detailsHealthNote'),
-  detailsFirst: $('detailsFirst'),
-  detailsLife: $('detailsLife'),
-  detailsBranch: $('detailsBranch'),
-  detailsSize: $('detailsSize'),
   detailsPath: $('detailsPath'),
   detailsEpitaph: $('detailsEpitaph'),
+  panelCat: $('panelCat'),
   revealBtn: $('revealBtn'),
   sealBtn: $('sealBtn'),
   emptyState: $('emptyState'),
@@ -66,6 +63,25 @@ const STATUS = {
   abandoned: { label: '待安息', color: '#e05d5d', health: 7, healthLabel: '几乎静止', healthNote: '超过一年没有提交，杂草已经开始接管这里。' },
   unborn: { label: '未出生', color: '#8b8aa8', health: 3, healthLabel: '尚且空白', healthNote: '仓库还没有第一次提交。墓碑上只有名字。' },
   sealed: { label: '封存', color: '#a78bfa', health: 0, healthLabel: '由你封存', healthNote: '你亲手给它贴上了封条。它不会打扰你，但也没有消失。' },
+};
+
+const LANG_ICONS = {
+  JavaScript: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="8" fill="#f5d93c"/><text x="32" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="900" fill="#19152b">JS</text></svg>`,
+  TypeScript: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="8" fill="#3178c6"/><text x="32" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="29" font-weight="900" fill="#fff">TS</text></svg>`,
+  Python: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 27c0-8 6-14 14-14h8c6 0 10 4 10 10v10c0 4-3 7-7 7H28c-5 0-8 3-8 8v2" fill="#3776ab"/><path d="M44 37c0 8-6 14-14 14h-8c-6 0-10-4-10-10V31c0-4 3-7 7-7h17c5 0 8-3 8-8v-2" fill="#ffd43b"/><circle cx="26" cy="20" r="3" fill="#eaf4ff"/><circle cx="38" cy="44" r="3" fill="#181628"/></svg>`,
+  Vue: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 11h14l14 24 14-24h14L32 57z" fill="#41b883"/><path d="M18 11h9l5 9 5-9h9L32 37z" fill="#34495e"/></svg>`,
+  React: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="5" fill="#61dafb"/><g fill="none" stroke="#61dafb" stroke-width="3"><ellipse cx="32" cy="32" rx="24" ry="9"/><ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="24" ry="9" transform="rotate(120 32 32)"/></g></svg>`,
+  Go: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="21" fill="#00add8"/><circle cx="25" cy="30" r="5" fill="#f6fbff"/><circle cx="39" cy="30" r="5" fill="#f6fbff"/><circle cx="25" cy="30" r="2" fill="#1b1830"/><circle cx="39" cy="30" r="2" fill="#1b1830"/><path d="M23 41c5 5 13 5 18 0" fill="none" stroke="#0b2833" stroke-width="3" stroke-linecap="round"/><path d="M9 27h8M8 33h9" stroke="#00add8" stroke-width="3"/></svg>`,
+  Ruby: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 25l10-14h20l10 14-28 31z" fill="#c93f46"/><path d="M12 25l10-14h20l10 14z" fill="#f06b6b"/><path d="M32 56L22 25h20z" fill="#a82d35"/></svg>`,
+  Docker: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 35h40c4 0 8-3 8-7 3 1 5 3 6 6-2 10-10 17-24 17H20C12 51 8 44 8 35z" fill="#2496ed"/><rect x="14" y="27" width="8" height="7" fill="#54b9ff"/><rect x="24" y="27" width="8" height="7" fill="#54b9ff"/><rect x="34" y="27" width="8" height="7" fill="#54b9ff"/><rect x="24" y="18" width="8" height="7" fill="#54b9ff"/><rect x="34" y="18" width="8" height="7" fill="#54b9ff"/><circle cx="51" cy="21" r="2" fill="#a8e4ff"/></svg>`,
+  Java: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 20h27v20c0 10-6 16-14 16S18 50 18 40z" fill="#f2f0ff"/><path d="M21 24h21" stroke="#d9d3f8" stroke-width="3"/><path d="M45 26h5c5 0 5 11 0 11h-5" fill="none" stroke="#f2f0ff" stroke-width="4"/><path d="M25 13c-5-5 4-6 0-11M34 13c-5-5 4-6 0-11" fill="none" stroke="#e9e4ff" stroke-width="3" stroke-linecap="round"/></svg>`,
+  C: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="10" fill="#5d6cc0"/><text x="32" y="46" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="900" fill="#fff">C</text></svg>`,
+  'C++': `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="10" fill="#5d6cc0"/><text x="32" y="44" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="900" fill="#fff">C++</text></svg>`,
+  Shell: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="10" width="54" height="44" rx="7" fill="#19162d" stroke="#8f83c8" stroke-width="3"/><text x="14" y="40" font-family="Consolas, monospace" font-size="24" font-weight="900" fill="#67d391">&gt;_</text></svg>`,
+  HTML: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 6h40l-4 45-16 7-16-7z" fill="#e8833a"/><text x="32" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="900" fill="#fff">5</text></svg>`,
+  CSS: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 6h40l-4 45-16 7-16-7z" fill="#4f8fe8"/><text x="32" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="900" fill="#fff">CSS</text></svg>`,
+  Spring: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42c19 9 34-6 40-27-14 5-31 4-40 27z" fill="#6db33f"/><path d="M15 46c14-2 19-11 24-21" fill="none" stroke="#d9f2b8" stroke-width="3" stroke-linecap="round"/></svg>`,
+  Angular: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5l26 10-4 31-22 13L10 46 6 15z" fill="#dd0031"/><path d="M32 12l17 38h-7l-4-9H26l-4 9h-7z" fill="#f5f5ff"/><path d="M32 22l-5 13h10z" fill="#dd0031"/></svg>`,
 };
 
 const LANG_STYLE = {
@@ -106,8 +122,8 @@ const EPITAPHS = {
   unborn: '“从明天开始。”',
 };
 
-const SLOT_X = [820, 1580, 520, 1880];
-const ROW_GAP = 218;
+const SLOT_X = [1200, 960, 1440, 720, 480];
+const ROW_GAP = 230;
 
 const state = {
   root: null,
@@ -169,26 +185,6 @@ function formatLoc(project) {
   return `${prefix}${formatNumber(project.loc)} 行`;
 }
 
-function formatBytes(value) {
-  if (!Number.isFinite(value) || value <= 0) return '—';
-  const units = ['B', 'KB', 'MB', 'GB'];
-  let size = value;
-  let index = 0;
-  while (size >= 1024 && index < units.length - 1) {
-    size /= 1024;
-    index += 1;
-  }
-  return `${size >= 100 ? Math.round(size) : size.toFixed(1)} ${units[index]}`;
-}
-
-function formatLifespan(days) {
-  if (days == null) return '—';
-  if (days < 60) return `${days} 天`;
-  if (days < 365) return `${Math.floor(days / 30)} 个月`;
-  const years = days / 365;
-  return years >= 10 ? `${Math.round(years)} 年` : `${years.toFixed(1)} 年`;
-}
-
 function formatCompact(value) {
   if (!Number.isFinite(value)) return '—';
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}m`;
@@ -199,6 +195,31 @@ function formatCompact(value) {
 function langInfo(language) {
   return LANG_STYLE[language] || [String(language || '?').slice(0, 3).toUpperCase(), '#b8afd0'];
 }
+
+function escapeXml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;',
+  })[char]);
+}
+
+function languageIcon(language) {
+  if (LANG_ICONS[language]) return LANG_ICONS[language];
+  const [abbr, color] = langInfo(language);
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="10" fill="${color}"/><text x="32" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="${abbr.length > 2 ? 16 : 22}" font-weight="900" fill="#19152b">${escapeXml(abbr)}</text></svg>`;
+}
+
+const SLEEPING_CAT = `<svg viewBox="0 0 96 56" aria-hidden="true">
+  <ellipse cx="42" cy="39" rx="31" ry="14" fill="#e8a35d" stroke="#4a3450" stroke-width="2"/>
+  <ellipse cx="42" cy="43" rx="25" ry="8" fill="#f6d3a3"/>
+  <path d="M65 41c12 0 17 4 12 9" fill="none" stroke="#4a3450" stroke-width="8" stroke-linecap="round"/>
+  <path d="M65 41c12 0 17 4 12 9" fill="none" stroke="#e8a35d" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="68" cy="31" r="14" fill="#f0b46e" stroke="#4a3450" stroke-width="2"/>
+  <path d="M57 23l-2-12 12 7M79 23l2-12-12 7" fill="#f0b46e" stroke="#4a3450" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M61 31c1.5 1.5 3.5 1.5 5 0M71 31c1.5 1.5 3.5 1.5 5 0" fill="none" stroke="#4a3450" stroke-width="2" stroke-linecap="round"/>
+  <path d="M67 36h4" stroke="#a45e51" stroke-width="2" stroke-linecap="round"/>
+  <path d="M81 31c5-5 9-4 7 1" fill="none" stroke="#f0b46e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M31 29h13M27 34h16M39 24h9" stroke="#c47b3f" stroke-width="3" stroke-linecap="round"/>
+</svg>`;
 
 function hashText(text) {
   let hash = 2166136261;
@@ -297,7 +318,6 @@ function matchesFilter(project, filter = state.filter) {
 
 function graveElement(project, position, index) {
   const meta = project.uiMeta;
-  const [abbr, color] = langInfo(project.language);
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'grave';
@@ -313,17 +333,19 @@ function graveElement(project, position, index) {
 
   const frame = element('span', 'stone-frame');
   const face = element('span', 'stone-face');
-  const chip = element('span', 'lang-chip', abbr);
-  chip.style.background = color;
+  const icon = element('span', 'lang-icon');
+  icon.innerHTML = languageIcon(project.language);
+  icon.title = project.language || 'Unknown';
   const name = element('span', 'grave-name', project.name);
-  const age = element('span', 'grave-age', project.ageDays == null ? '尚无提交' : `${project.ageDays} 天`);
   const pill = element('span', 'status-pill', meta.label);
-  face.append(chip, name, age, pill);
+  const cat = element('span', 'grave-cat');
+  cat.innerHTML = SLEEPING_CAT;
+  face.append(icon, name);
   frame.append(face);
   const side = element('span', 'stone-side');
   const base = element('span', 'grave-base');
   const deco = element('span', 'grave-deco');
-  button.append(side, frame, base, deco);
+  button.append(side, frame, base, pill, deco, cat);
   return button;
 }
 
@@ -331,7 +353,7 @@ function renderCemetery({ fit = false } = {}) {
   const projects = uiProjects();
   const { positions, maxY } = computePositions(projects);
   state.positions = positions;
-  state.worldHeight = Math.max(1000, maxY + 145);
+  state.worldHeight = Math.max(1250, maxY + 350);
   els.world.style.width = `${WORLD_WIDTH}px`;
   els.world.style.height = `${state.worldHeight}px`;
 
@@ -398,12 +420,13 @@ function fitView() {
   for (const position of state.positions) {
     minX = Math.min(minX, position.x - 105);
     maxX = Math.max(maxX, position.x + 105);
-    maxBottom = Math.max(maxBottom, position.y + 105);
+    maxBottom = Math.max(maxBottom, position.y + 112);
   }
 
+  minX = Math.min(minX, 110);
   const reserve = visibleRightReserve();
   const availWidth = Math.max(380, viewportWidth - reserve - 52);
-  const availHeight = Math.max(300, viewportHeight - 46);
+  const availHeight = Math.max(300, viewportHeight - 116);
   const contentWidth = maxX - minX;
   const scaleW = availWidth / contentWidth;
   const scaleH = availHeight / (maxBottom + 10);
@@ -476,10 +499,9 @@ function closeDetails() {
 
 function updateDetails(project) {
   const meta = project.uiMeta || STATUS[project.uiStatus] || STATUS.unborn;
-  const [abbr, color] = langInfo(project.language);
   els.details.style.setProperty('--accent', meta.color);
-  setText(els.detailsLang, abbr);
-  els.detailsLang.style.background = color;
+  els.detailsLang.innerHTML = languageIcon(project.language);
+  els.detailsLang.title = project.language || 'Unknown';
   setText(els.detailsName, project.name);
   setText(els.detailsStatus, meta.label);
 
@@ -500,10 +522,6 @@ function updateDetails(project) {
   setText(els.detailsCommits, `${formatNumber(project.commitCount || 0)} / ${formatNumber(project.fileCount || 0)}`);
   setText(els.detailsHealth, meta.healthLabel);
   setText(els.detailsHealthNote, meta.healthNote);
-  setText(els.detailsFirst, project.firstCommitAt ? formatDate(project.firstCommitAt) : '尚未开始');
-  setText(els.detailsLife, formatLifespan(project.lifespanDays));
-  setText(els.detailsBranch, project.branch || '—');
-  setText(els.detailsSize, formatBytes(project.sizeBytes));
   setText(els.detailsPath, project.path);
   els.detailsPath.title = project.path;
   setText(els.detailsEpitaph, EPITAPHS[project.uiStatus] || EPITAPHS.abandoned);
@@ -934,6 +952,7 @@ function loadDemo() {
 async function init() {
   wireEvents();
   scheduleWhispers();
+  if (els.panelCat) els.panelCat.innerHTML = SLEEPING_CAT;
   const bridge = window.cemetery;
   if (!bridge?.isDesktop) {
     loadDemo();
