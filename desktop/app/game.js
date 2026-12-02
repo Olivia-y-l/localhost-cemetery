@@ -33,10 +33,6 @@ const els = {
   detailsPath: $('detailsPath'),
   detailsEpitaph: $('detailsEpitaph'),
   panelCat: $('panelCat'),
-  focusLine: $('focusLine'),
-  focusPath: $('focusPath'),
-  focusDot: $('focusDot'),
-  focusEnd: $('focusEnd'),
   revealBtn: $('revealBtn'),
   sealBtn: $('sealBtn'),
   emptyState: $('emptyState'),
@@ -168,7 +164,6 @@ const state = {
   toastTimer: null,
   whisperTimer: null,
   eventTimer: null,
-  focusRaf: 0,
 };
 
 const formatInt = new Intl.NumberFormat('zh-CN');
@@ -402,7 +397,8 @@ function graveElement(project, position, index) {
   const pill = element('span', 'status-pill', meta.label);
   const cat = element('span', 'grave-cat');
   cat.innerHTML = SLEEPING_CAT;
-  button.append(stone, name, pill, cat);
+  const ground = element('span', 'grave-ground');
+  button.append(stone, ground, name, pill, cat);
   if (altType) {
     const badge = element('span', 'lang-badge');
     badge.innerHTML = languageIcon(project.language);
@@ -456,7 +452,6 @@ function renderCemetery({ fit = false } = {}) {
   } else {
     state.selected = null;
     els.details.hidden = true;
-    if (els.focusLine) els.focusLine.classList.remove('show');
   }
 
   if (projects.length === 0) {
@@ -534,48 +529,6 @@ function fitView() {
 function applyCamera() {
   const { x, y, scale } = state.camera;
   els.world.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-  scheduleFocusLine();
-}
-
-function scheduleFocusLine() {
-  if (!els.focusLine) return;
-  cancelAnimationFrame(state.focusRaf);
-  state.focusRaf = requestAnimationFrame(updateFocusLine);
-}
-
-function updateFocusLine() {
-  if (!els.focusLine) return;
-  const grave = els.graves.querySelector('.grave.selected');
-  if (!grave || els.details.hidden) {
-    els.focusLine.classList.remove('show');
-    return;
-  }
-  const project = uiProjects().find((item) => item.path === state.selected);
-  if (!project) {
-    els.focusLine.classList.remove('show');
-    return;
-  }
-  const viewportRect = els.viewport.getBoundingClientRect();
-  const graveRect = grave.getBoundingClientRect();
-  const panelRect = els.details.getBoundingClientRect();
-  const startX = graveRect.left + graveRect.width / 2 - viewportRect.left;
-  const startY = graveRect.top + graveRect.height * 0.68 - viewportRect.top;
-  const endX = panelRect.left - viewportRect.left - 2;
-  const endY = Math.min(
-    panelRect.bottom - viewportRect.top - 150,
-    Math.max(panelRect.top - viewportRect.top + 96, startY),
-  );
-  const bend = Math.max(40, Math.abs(endX - startX) * 0.32);
-  const d = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${(startX + bend).toFixed(1)} ${startY.toFixed(1)}, ${(endX - bend).toFixed(1)} ${endY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
-  els.focusPath.setAttribute('d', d);
-  els.focusPath.style.setProperty('--focus-color', project.uiMeta.color);
-  els.focusDot.setAttribute('cx', startX.toFixed(1));
-  els.focusDot.setAttribute('cy', startY.toFixed(1));
-  els.focusDot.style.setProperty('--focus-color', project.uiMeta.color);
-  els.focusEnd.setAttribute('cx', endX.toFixed(1));
-  els.focusEnd.setAttribute('cy', endY.toFixed(1));
-  els.focusLine.style.setProperty('--focus-color', project.uiMeta.color);
-  els.focusLine.classList.add('show');
 }
 
 function coverScale() {
@@ -625,7 +578,6 @@ function selectProject(project, { whisper = true } = {}) {
   updateDetails(project);
   els.details.hidden = false;
   if (changed) els.details.scrollTop = 0;
-  scheduleFocusLine();
   if (whisper) {
     showWhisper(`${project.name}：${project.subject || '最后一条提交已被风吹散。'}`, 4200);
   }
@@ -634,8 +586,6 @@ function selectProject(project, { whisper = true } = {}) {
 function closeDetails() {
   state.selected = null;
   els.details.hidden = true;
-  if (els.focusLine) els.focusLine.classList.remove('show');
-  cancelAnimationFrame(state.focusRaf);
   for (const grave of els.graves.querySelectorAll('.grave.selected')) {
     grave.classList.remove('selected');
   }
@@ -704,7 +654,6 @@ async function scanRoot(root) {
   els.emptyState.hidden = true;
   els.details.hidden = true;
   state.selected = null;
-  if (els.focusLine) els.focusLine.classList.remove('show');
   try {
     const data = await window.cemetery.scan(root);
     applyScanData(data);
