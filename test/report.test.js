@@ -34,6 +34,10 @@ test('renders a self-contained cemetery report', () => {
   assert.match(html, /data-status="active"/);
   assert.match(html, /<style>/);
   assert.match(html, /<script>/);
+  assert.match(html, /data:image\/jpeg/);
+  assert.match(html, /data:font\/woff2/);
+  assert.match(html, /年度项目墓园报告/);
+  assert.match(html, /编程语言分布/);
 });
 
 test('escapes user-controlled project data', () => {

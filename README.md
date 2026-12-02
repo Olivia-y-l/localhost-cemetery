@@ -98,7 +98,7 @@ cemetery ~/dev --json - --no-html
 | `--no-color` | auto | disable ANSI |
 | `--quiet` | off | hide progress and terminal list |
 
-The generated report is fully self-contained: inline CSS, inline JavaScript, no external fonts or CDNs. It includes status filters with live counts, search, sorting, tombstone cards, duplicate tags and a year summary.
+The generated report is a single self-contained dashboard: inline CSS, inline JavaScript, embedded pixel art and font, no CDNs. It includes the cemetery overview, language donut, 12-month commit heatmap, project timeline, achievements and the full searchable project archive.
 
 ## What it finds
 

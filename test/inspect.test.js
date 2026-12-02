@@ -45,6 +45,7 @@ test('inspects a real repository', (t) => {
   assert.ok(project.firstCommitAt > 0);
   assert.ok(project.lastCommitAt >= project.firstCommitAt);
   assert.equal(project.dirty, false);
+  assert.equal(project.activity['2026-01'], 1);
 });
 
 test('handles an unborn repository', (t) => {

@@ -49,6 +49,24 @@ function readPackageJson(root) {
   }
 }
 
+function countActivity(path, now) {
+  const since = new Date(now - 365 * 86_400_000).toISOString();
+  const raw = git(path, [
+    'log',
+    '--max-count=5000',
+    `--since=${since}`,
+    '--date=format:%Y-%m',
+    '--format=%ad',
+  ]);
+  if (!raw) return {};
+  const activity = {};
+  for (const line of lines(raw)) {
+    const month = line.trim();
+    if (/^\d{4}-\d{2}$/.test(month)) activity[month] = (activity[month] || 0) + 1;
+  }
+  return activity;
+}
+
 function countDependencies(root, packageJson) {
   let count = 0;
   if (packageJson) {
@@ -187,6 +205,7 @@ export function inspectRepo(path, { now = Date.now() } = {}) {
     lastCommitIso: lastIso,
     lastHash,
     subject: lastSubject,
+    activity: countActivity(path, now),
     commitCount,
     firstCommitAt: firstAt,
     dirtyCount,
