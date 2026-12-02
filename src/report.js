@@ -3,26 +3,19 @@ import { escapeHtml, formatDate, formatYear, humanBytes } from './util.js';
 import { STATUS, STATUS_ORDER } from './classify.js';
 
 const ASSET_DIR = new URL('./report-assets/', import.meta.url);
-const ASSET_MIME = {
-  'hero.jpg': 'image/jpeg',
-  'map.jpg': 'image/jpeg',
-  'ghost.webp': 'image/webp',
-  'cat.webp': 'image/webp',
-  'pixel.woff2': 'font/woff2',
-  'tomb-js.webp': 'image/webp',
-  'tomb-python.webp': 'image/webp',
-  'tomb-java.webp': 'image/webp',
-  'tomb-cpp.webp': 'image/webp',
-  'tomb-cross.webp': 'image/webp',
-  'tomb-skull.webp': 'image/webp',
-};
+function mimeFor(name) {
+  if (name.endsWith('.jpg')) return 'image/jpeg';
+  if (name.endsWith('.webp')) return 'image/webp';
+  if (name.endsWith('.woff2')) return 'font/woff2';
+  return 'application/octet-stream';
+}
 
 const assetCache = new Map();
 
 function asset(name) {
   if (!assetCache.has(name)) {
     const body = readFileSync(new URL(name, ASSET_DIR)).toString('base64');
-    assetCache.set(name, `data:${ASSET_MIME[name] || 'application/octet-stream'};base64,${body}`);
+    assetCache.set(name, `data:${mimeFor(name)};base64,${body}`);
   }
   return assetCache.get(name);
 }
@@ -33,14 +26,37 @@ const GHOST_URI = asset('ghost.webp');
 const CAT_URI = asset('cat.webp');
 const FONT_URI = asset('pixel.woff2');
 
-const TOMB_KEYS = ['js', 'python', 'java', 'cpp', 'cross', 'skull'];
+const TOMB_KEYS = ['js', 'ts', 'python', 'java', 'cpp', 'cross', 'skull', 'vue', 'github', 'php', 'react'];
 const TOMB_CSS = TOMB_KEYS
   .map((key) => `.tomb-${key}{background-image:url("${asset(`tomb-${key}.webp`)}")}`)
   .join('\n');
 
+const ICON_FILES = {
+  'icon-chart': 'ui-chart.webp',
+  'icon-calendar': 'ui-calendar.webp',
+  'icon-trophy': 'ui-trophy.webp',
+  'icon-star': 'ui-star.webp',
+  'icon-book': 'ui-book.webp',
+  'icon-folder': 'ui-folder.webp',
+  'tl-tree': 'tl-tree.webp',
+  'tl-chart': 'tl-chart.webp',
+  'tl-sleep': 'tl-sleep.webp',
+  'tl-portal': 'tl-portal.webp',
+  'tl-tomb': 'tomb-cross.webp',
+  'ach-ghost': 'ghost.webp',
+  'medal-gold': 'medal-gold.webp',
+  'medal-silver': 'medal-silver.webp',
+  'medal-purple': 'medal-purple.webp',
+  'badge-blue': 'badge-blue.webp',
+  'badge-trophy': 'badge-trophy.webp',
+};
+const ICON_CSS = Object.entries(ICON_FILES)
+  .map(([key, file]) => `.${key}{background-image:url("${asset(file)}")}`)
+  .join('\n');
+
 const STONE_BY_LANGUAGE = {
   JavaScript: 'js',
-  TypeScript: 'js',
+  TypeScript: 'ts',
   Python: 'python',
   Java: 'java',
   Kotlin: 'java',
@@ -50,13 +66,13 @@ const STONE_BY_LANGUAGE = {
   'C#': 'cpp',
   Rust: 'cpp',
   Go: 'cpp',
-  Vue: 'cross',
+  Vue: 'vue',
   Ruby: 'cross',
   HTML: 'cross',
   CSS: 'cross',
   SCSS: 'cross',
   Shell: 'cross',
-  PHP: 'cross',
+  PHP: 'php',
   Swift: 'cross',
   Dart: 'cross',
   Unknown: 'skull',
@@ -190,37 +206,33 @@ function mapHtml(projects) {
     .join('');
 }
 
-function timelineHtml(stats, generatedAt) {
-  const items = [];
-  if (stats.oldest) {
-    items.push(['🌱', '第一块墓碑', stats.oldest.name, formatDate(stats.oldest.firstCommitAt)]);
-  }
-  if (stats.mostCommits) {
-    items.push(['💻', '提交最多', stats.mostCommits.name, `${number(stats.mostCommits.commitCount)} 次提交`]);
-  }
-  if (stats.newest) {
-    items.push(['🪦', '最后一条提交', stats.newest.name, formatDate(stats.newest.lastCommitAt)]);
-  }
-  if (stats.longestLife) {
-    items.push(['⏳', '最长寿命', stats.longestLife.name, `${number(stats.longestLife.lifespanDays)} 天`]);
-  }
-  items.push(['👻', '本次扫描', '重新发现它们', formatDate(generatedAt)]);
+function timelineHtml(projects, stats, generatedAt) {
+  const dormant = projects
+    .filter((project) => ['dormant', 'missing', 'abandoned'].includes(project.status))
+    .sort((a, b) => (a.lastCommitAt || 0) - (b.lastCommitAt || 0))[0];
+  const items = [
+    ['tl-tree', '新建项目', stats.oldest?.name || '—', stats.oldest ? formatDate(stats.oldest.firstCommitAt) : '—'],
+    ['tl-chart', '开发高峰', stats.mostCommits?.name || '—', stats.mostCommits ? `${number(stats.mostCommits.commitCount)} 次提交` : '—'],
+    ['tl-sleep', '进入休眠', dormant?.name || '—', dormant?.lastCommitAt ? formatDate(dormant.lastCommitAt) : '—'],
+    ['tl-tomb', '最后提交', stats.newest?.name || '—', stats.newest ? formatDate(stats.newest.lastCommitAt) : '—'],
+    ['tl-portal', '重新发现', '本次扫描', formatDate(generatedAt)],
+  ];
   return items
     .map(
-      ([icon, label, name, date]) => `<div class="timeline-item"><span class="timeline-icon">${icon}</span><strong>${escapeHtml(label)}</strong><span>${escapeHtml(name)}</span><em>${escapeHtml(date)}</em></div>`,
+      ([icon, label, name, date]) => `<div class="timeline-item"><span class="timeline-icon ${icon}" aria-hidden="true"></span><strong>${escapeHtml(label)}</strong><span>${escapeHtml(name)}</span><em>${escapeHtml(date)}</em></div>`,
     )
     .join('');
 }
 
 function achievements(stats) {
   return [
-    { icon: '🏆', name: '开发之王', desc: '累计提交 1000+', unlocked: stats.totalCommits >= 1000 },
-    { icon: '🛡️', name: '项目守护者', desc: '管理 5 个以上项目', unlocked: stats.total >= 5 },
-    { icon: '👻', name: '墓园探索者', desc: '重新发现被遗忘的项目', unlocked: stats.total > 0 },
-    { icon: '⭐', name: '年度开发者', desc: '完成年度项目报告', unlocked: true },
+    { icon: 'medal-gold', name: '开发之王', desc: '累计提交 1000+', unlocked: stats.totalCommits >= 1000 },
+    { icon: 'badge-blue', name: '项目守护者', desc: '管理 5 个以上项目', unlocked: stats.total >= 5 },
+    { icon: 'ach-ghost', name: '墓园探索者', desc: '重新发现被遗忘的项目', unlocked: stats.total > 0 },
+    { icon: 'badge-trophy', name: '年度开发者', desc: '完成年度项目报告', unlocked: true },
   ]
     .map(
-      (item) => `<div class="achievement ${item.unlocked ? 'unlocked' : 'locked'}"><span class="achievement-icon">${item.icon}</span><strong>${item.name}</strong><span>${item.desc}</span></div>`,
+      (item) => `<div class="achievement ${item.unlocked ? 'unlocked' : 'locked'}"><span class="achievement-icon ${item.icon}" aria-hidden="true"></span><strong>${item.name}</strong><span>${item.desc}</span></div>`,
     )
     .join('');
 }
@@ -286,7 +298,7 @@ a{color:var(--gold);text-decoration:none}
 .card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(44,30,98,.92),rgba(27,18,66,.95));box-shadow:inset 0 2px 0 rgba(255,255,255,.04)}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px 8px;color:#f5e9c2;font-size:13px}
 .card-head span:first-child{display:flex;align-items:center;gap:7px}
-.card-head .icon{font-size:15px}
+.card-head .icon{width:23px;height:23px;flex:none;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 2px 0 rgba(8,4,20,.35))}
 .card-head a{padding:4px 8px;border:1px solid #64519e;border-radius:7px;color:#cbbaf1;font-size:9px}
 .card-body{padding:0 13px 12px}
 .map-card{min-width:0}
@@ -325,21 +337,20 @@ a{color:var(--gold);text-decoration:none}
 .bottom{display:grid;grid-template-columns:.9fr 1.3fr 1fr;gap:12px;margin-top:12px}
 .top-list{display:flex;flex-direction:column;gap:7px}
 .top-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 9px;border:1px solid #4a3a85;border-radius:9px;background:rgba(18,10,49,.28)}
-.top-medal{font-size:17px}
+.top-medal{display:block;width:22px;height:22px;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 2px 0 rgba(8,4,20,.3))}
 .top-row strong{display:block;font-weight:400;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top-row span{display:block;margin-top:3px;color:var(--dim);font-size:9px}
 .top-count{text-align:right;color:var(--gold);font-size:10px}
-.timeline{display:flex;gap:0;padding-top:5px;overflow-x:auto}
-.timeline-item{position:relative;flex:1;min-width:82px;padding:0 8px;text-align:center}
-.timeline-item::before{content:"";position:absolute;top:16px;left:-50%;width:100%;height:2px;background:#57458f}
-.timeline-item:first-child::before{display:none}
-.timeline-icon{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;margin:0 auto 8px;border:2px solid #6e57b2;border-radius:50%;background:#2b1d62;font-size:16px}
-.timeline-item strong{display:block;color:#f1e2b7;font-size:9px;font-weight:400;white-space:nowrap}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-top:2px;overflow-x:auto}
+.timeline::before{content:"";position:absolute;top:24px;left:9%;right:9%;height:3px;background:linear-gradient(90deg,#79e3a4,#6fc8ff,#f4c84e,#b79bff,#7be0d1);opacity:.78}
+.timeline-item{position:relative;z-index:1;min-width:78px;padding:0 5px;text-align:center}
+.timeline-icon{position:relative;z-index:2;display:block;width:48px;height:48px;margin:0 auto 7px;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 3px 0 rgba(8,4,20,.32))}
+.timeline-item strong{display:block;color:#f1e2b7;font-size:10px;font-weight:400;white-space:nowrap}
 .timeline-item span{display:block;margin-top:4px;color:var(--muted);font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .timeline-item em{display:block;margin-top:3px;color:var(--dim);font-size:8px;font-style:normal}
 .achievements{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .achievement{position:relative;padding:9px 4px;border:1px solid #4d3d87;border-radius:10px;background:rgba(18,10,49,.28)}
-.achievement-icon{display:block;font-size:24px;filter:grayscale(0);margin-bottom:4px}
+.achievement-icon{display:block;width:38px;height:38px;margin:0 auto 6px;background-size:contain;background-repeat:no-repeat;background-position:center;filter:drop-shadow(0 0 5px rgba(255,211,110,.2))}
 .achievement strong{display:block;color:#f2dfaa;font-size:9px;font-weight:400;line-height:1.3}
 .achievement span:last-child{display:block;margin-top:3px;color:var(--dim);font-size:8px;line-height:1.3}
 .achievement.unlocked{border-color:#8b68dc;background:linear-gradient(180deg,rgba(75,48,145,.52),rgba(35,22,79,.5));box-shadow:0 0 13px rgba(151,112,255,.12)}
@@ -377,6 +388,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 footer strong{color:#c5b3e9;font-weight:400}
 .quote{text-align:center;margin-top:18px;color:#a694d1;font-size:10px}
 ${TOMB_CSS}
+${ICON_CSS}
 @media(max-width:1180px){.dashboard{grid-template-columns:1fr 1fr}.map-card{grid-column:1/-1}.bottom{grid-template-columns:1fr 1fr}.achievements-card{grid-column:1/-1}.project-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.dashboard,.bottom{grid-template-columns:1fr}.language-body{justify-content:center}.hero-cat{width:74px;right:12px}.hero-meta{display:none}.project-grid{grid-template-columns:1fr}.tools{width:100%}.tools input{flex:1}.hero{min-height:230px}.hero-inner{min-height:230px}}
 @media print{body{background:#fff;color:#111}.tools,.filters,footer,.hero-meta{display:none}.project-card{break-inside:avoid}.card,.stat-card{background:#fff;border-color:#aaa;box-shadow:none}}
@@ -407,12 +419,12 @@ ${TOMB_CSS}
 
   <section class="dashboard">
     <article class="card map-card">
-      <div class="card-head"><span><span class="icon">📍</span>墓园总览</span><a href="#projects">查看完整地图 →</a></div>
+      <div class="card-head"><span><span class="icon icon-folder" aria-hidden="true"></span>墓园总览</span><a href="#projects">查看完整地图 →</a></div>
       <div class="card-body"><div class="map">${mapHtml(projects)}<span class="map-ghost" aria-hidden="true"></span><span class="map-cat" aria-hidden="true"></span></div></div>
     </article>
 
     <article class="card">
-      <div class="card-head"><span><span class="icon">📊</span>编程语言分布</span></div>
+      <div class="card-head"><span><span class="icon icon-chart" aria-hidden="true"></span>编程语言分布</span></div>
       <div class="card-body language-body">
         <div class="donut" style="--donut:${donut.gradient}"><div class="donut-center"><strong>${number(total)}</strong><span>项目</span></div></div>
         <div class="legend">
@@ -422,7 +434,7 @@ ${TOMB_CSS}
     </article>
 
     <article class="card">
-      <div class="card-head"><span><span class="icon">🔥</span>项目活跃度热力图</span></div>
+      <div class="card-head"><span><span class="icon icon-calendar" aria-hidden="true"></span>项目活跃度热力图</span></div>
       <div class="card-body heat-body">
         <div class="heat-grid">${heat.months.map((month) => `<span class="heat-cell level-${month.level}" title="${escapeHtml(month.key)} · ${number(month.count)} 次提交"></span>`).join('')}</div>
         <div class="heat-labels">${heat.months.map((month) => `<span>${month.label}月</span>`).join('')}</div>
@@ -434,19 +446,19 @@ ${TOMB_CSS}
 
   <section class="bottom">
     <article class="card">
-      <div class="card-head"><span><span class="icon">🏆</span>最活跃项目 TOP 3</span></div>
+      <div class="card-head"><span><span class="icon icon-trophy" aria-hidden="true"></span>最活跃项目 TOP 3</span></div>
       <div class="card-body top-list">
-        ${topProjects.length ? topProjects.map((project, index) => `<div class="top-row"><span class="top-medal">${['🥇', '🥈', '🥉'][index]}</span><div><strong>${escapeHtml(project.name)}</strong><span>${escapeHtml(project.language || 'Unknown')} · ${escapeHtml(project.statusLabel || '')}</span></div><span class="top-count">${number(project.commitCount)} 次<br>${compact(project.loc || 0)} 行</span></div>`).join('') : '<div class="empty">还没有足够的数据。</div>'}
+        ${topProjects.length ? topProjects.map((project, index) => `<div class="top-row"><span class="top-medal ${['medal-gold', 'medal-silver', 'medal-purple'][index]}" aria-hidden="true"></span><div><strong>${escapeHtml(project.name)}</strong><span>${escapeHtml(project.language || 'Unknown')} · ${escapeHtml(project.statusLabel || '')}</span></div><span class="top-count">${number(project.commitCount)} 次<br>${compact(project.loc || 0)} 行</span></div>`).join('') : '<div class="empty">还没有足够的数据。</div>'}
       </div>
     </article>
 
     <article class="card">
-      <div class="card-head"><span><span class="icon">🕰️</span>项目生命时间线</span></div>
-      <div class="card-body"><div class="timeline">${timelineHtml(stats, generatedAt)}</div></div>
+      <div class="card-head"><span><span class="icon icon-book" aria-hidden="true"></span>项目生命时间线</span></div>
+      <div class="card-body"><div class="timeline">${timelineHtml(projects, stats, generatedAt)}</div></div>
     </article>
 
     <article class="card achievements-card">
-      <div class="card-head"><span><span class="icon">⭐</span>成就收藏</span></div>
+      <div class="card-head"><span><span class="icon icon-star" aria-hidden="true"></span>成就收藏</span></div>
       <div class="card-body"><div class="achievements">${achievements(stats)}</div></div>
     </article>
   </section>
