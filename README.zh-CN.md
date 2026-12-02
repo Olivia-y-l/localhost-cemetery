@@ -147,7 +147,7 @@ src/terminal.js       终端摘要
 desktop/main.cjs      Electron 主进程、文件夹选择、扫描 IPC、封存
 desktop/preload.cjs   收窄的 contextBridge API
 desktop/app/          像素墓地场景、交互与年度报告
-desktop/app/scene.svg 手绘像素夜景
+desktop/app/assets/   墓地背景、墓碑精灵与场景道具
 desktop/app/fonts/    内置 Fusion Pixel 12px（SIL OFL 1.1）
 ```
 
@@ -155,9 +155,9 @@ desktop/app/fonts/    内置 Fusion Pixel 12px（SIL OFL 1.1）
 
 ## 设计说明
 
-- 桌面场景由可平移/缩放世界里的 DOM 墓碑组成，幽灵、猫、路牌都是 CSS/SVG，而不是一张静态背景图。
-- 夜色、阶梯状石边、长苔的草地和像素道具是故意的：这里是墓地，不是 SaaS 仪表盘。
-- 状态决定颜色、发光、裂纹、花和健康文案。同一个项目会随着提交变旧在状态之间移动。
+- 桌面场景由像素墓地背景、透明墓碑精灵和可平移/缩放世界组成。墓碑本身仍然是独立的 DOM 交互元素，不是一整张静态合成图。
+- 夜色、厚重的石雕、苔藓、花和场景道具是故意的：这里是墓地，不是 SaaS 仪表盘。
+- 状态决定光晕、彩色状态牌和健康文案。同一个项目会随着提交变旧在状态之间移动。
 - 全部本地、确定性；没有账号、没有埋点、没有 GitHub API。
 
 ## Roadmap
@@ -170,7 +170,8 @@ desktop/app/fonts/    内置 Fusion Pixel 12px（SIL OFL 1.1）
 ## 致谢
 
 - [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font)，作者 TakWolf，SIL Open Font License 1.1，许可证随字体放在 `desktop/app/fonts/OFL-fusion-pixel.txt`。
-- 语言图标是为识别语言手绘的小型 SVG 近似图，不是官方品牌素材。
+- 墓地背景和墓碑精灵由项目所有者提供，作为桌面场景素材使用。
+- 语言图标只用于识别项目语言，不代表官方品牌素材。
 
 ## License
 

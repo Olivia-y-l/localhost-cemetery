@@ -55,7 +55,7 @@ const els = {
   annualGrid: $('annualGrid'),
 };
 
-const WORLD_WIDTH = 2600;
+const WORLD_WIDTH = 1900;
 const STATUS = {
   active: { label: '活跃', color: '#67d391', health: 92, healthLabel: '还在呼吸', healthNote: '最近 30 天还有提交，墓碑上的灯亮着。' },
   dormant: { label: '休眠', color: '#f2c14e', health: 58, healthLabel: '睡着了', healthNote: '已经有一段时间没有提交，但还不算彻底安静。' },
@@ -122,8 +122,31 @@ const EPITAPHS = {
   unborn: '“从明天开始。”',
 };
 
-const SLOT_X = [1200, 960, 1440, 720, 480];
-const ROW_GAP = 230;
+const SLOT_X = [950, 700, 1200, 450, 1450];
+const ROW_GAP = 240;
+const STONE_BY_LANGUAGE = {
+  JavaScript: 'stone-js.png',
+  TypeScript: 'stone-js.png',
+  Python: 'stone-python.png',
+  Java: 'stone-java.png',
+  Kotlin: 'stone-java.png',
+  Scala: 'stone-java.png',
+  C: 'stone-cpp.png',
+  'C++': 'stone-cpp.png',
+  'C#': 'stone-cpp.png',
+  Rust: 'stone-cpp.png',
+  Go: 'stone-cpp.png',
+  Vue: 'stone-cross.png',
+  Ruby: 'stone-cross.png',
+  HTML: 'stone-cross.png',
+  CSS: 'stone-cross.png',
+  SCSS: 'stone-cross.png',
+  Shell: 'stone-cross.png',
+  PHP: 'stone-cross.png',
+  Swift: 'stone-cross.png',
+  Dart: 'stone-cross.png',
+  Unknown: 'stone-skull.png',
+};
 
 const state = {
   root: null,
@@ -305,9 +328,9 @@ function computePositions(projects) {
     const column = index % SLOT_X.length;
     const jitter = hashText(project.path || project.name || String(index));
     const x = SLOT_X[column] + ((jitter % 17) - 8);
-    const y = 560 + row * ROW_GAP + ((Math.floor(jitter / 17) % 13) - 6);
+    const y = 600 + row * ROW_GAP + ((Math.floor(jitter / 17) % 13) - 6);
     positions.push({ x, y, tilt: ((Math.floor(jitter / 31) % 9) - 4) * 0.85 });
-    maxY = Math.max(maxY, y + 112);
+    maxY = Math.max(maxY, y + 130);
   });
   return { positions, maxY };
 }
@@ -331,21 +354,16 @@ function graveElement(project, position, index) {
   if (!matchesFilter(project)) button.classList.add('filtered');
   if (state.selected === project.path) button.classList.add('selected');
 
-  const frame = element('span', 'stone-frame');
-  const face = element('span', 'stone-face');
-  const icon = element('span', 'lang-icon');
-  icon.innerHTML = languageIcon(project.language);
-  icon.title = project.language || 'Unknown';
+  const stone = document.createElement('img');
+  stone.className = 'stone-art';
+  stone.src = `./assets/${STONE_BY_LANGUAGE[project.language] || 'stone-cross.png'}`;
+  stone.alt = '';
+  stone.draggable = false;
   const name = element('span', 'grave-name', project.name);
   const pill = element('span', 'status-pill', meta.label);
   const cat = element('span', 'grave-cat');
   cat.innerHTML = SLEEPING_CAT;
-  face.append(icon, name);
-  frame.append(face);
-  const side = element('span', 'stone-side');
-  const base = element('span', 'grave-base');
-  const deco = element('span', 'grave-deco');
-  button.append(side, frame, base, pill, deco, cat);
+  button.append(stone, name, pill, cat);
   return button;
 }
 
@@ -353,7 +371,7 @@ function renderCemetery({ fit = false } = {}) {
   const projects = uiProjects();
   const { positions, maxY } = computePositions(projects);
   state.positions = positions;
-  state.worldHeight = Math.max(1250, maxY + 350);
+  state.worldHeight = Math.max(1069, maxY + 99);
   els.world.style.width = `${WORLD_WIDTH}px`;
   els.world.style.height = `${state.worldHeight}px`;
 
@@ -418,12 +436,12 @@ function fitView() {
   let maxX = -Infinity;
   let maxBottom = 0;
   for (const position of state.positions) {
-    minX = Math.min(minX, position.x - 105);
-    maxX = Math.max(maxX, position.x + 105);
-    maxBottom = Math.max(maxBottom, position.y + 112);
+    minX = Math.min(minX, position.x - 110);
+    maxX = Math.max(maxX, position.x + 110);
+    maxBottom = Math.max(maxBottom, position.y + 132);
   }
 
-  minX = Math.min(minX, 110);
+  minX = Math.min(minX, 150);
   const reserve = visibleRightReserve();
   const availWidth = Math.max(380, viewportWidth - reserve - 52);
   const availHeight = Math.max(300, viewportHeight - 116);

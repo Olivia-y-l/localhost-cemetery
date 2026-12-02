@@ -57,44 +57,11 @@
 
     <main class="viewport" id="viewport">
       <div class="world" id="world">
-        <div class="sky">
-          <img class="scene-image" src="./scene.svg" alt="" />
-        </div>
-
-        <div class="ground"></div>
-        <div class="path"></div>
-        <div class="fence-side left"></div>
-        <div class="fence-side right"></div>
-        <div class="fence-bottom"></div>
-
-        <div class="sign-duck" aria-hidden="true">
-          <span class="duck-body"></span>
-          <span class="duck-head"><i></i><i></i></span>
-        </div>
-
-        <div class="lantern" aria-hidden="true">
-          <span class="lantern-glow"></span>
-          <span class="lantern-post"></span>
-          <span class="lantern-box"><i></i></span>
-        </div>
-
-        <div class="cat" aria-hidden="true">
-          <svg viewBox="0 0 120 110" shape-rendering="crispEdges">
-            <path d="M20 52l6-28 18 12h30l18-12 6 28c8 8 8 24 0 32-10 12-28 18-40 18-24 0-46-16-46-38 0-8 2-12 8-12z" fill="#161224" stroke="#08060f" stroke-width="4" />
-            <path d="M34 30l8-18 10 14M84 30l-8-18-10 14" fill="#161224" stroke="#08060f" stroke-width="4" />
-            <circle cx="46" cy="58" r="5" fill="#f4d35e" />
-            <circle cx="74" cy="58" r="5" fill="#f4d35e" />
-            <circle cx="46" cy="58" r="2" fill="#111" />
-            <circle cx="74" cy="58" r="2" fill="#111" />
-            <path d="M56 72l4 4 4-4" fill="#d98f55" />
-            <path d="M100 82c16 4 18 18 6 22" fill="none" stroke="#161224" stroke-width="7" stroke-linecap="round" />
-          </svg>
-        </div>
-
-        <div class="ghost ghost-a" aria-hidden="true"><i></i><i></i></div>
-        <div class="ghost ghost-b" aria-hidden="true"><i></i><i></i></div>
-
-        <div class="fog"></div>
+        <img class="scene-photo" src="./assets/background.png" alt="" draggable="false" />
+        <img class="scene-prop prop-sign" src="./assets/prop-sign-cat.png" alt="" aria-hidden="true" />
+        <img class="scene-prop prop-ghost" src="./assets/prop-ghost.png" alt="" aria-hidden="true" />
+        <img class="scene-prop prop-ghost-small" src="./assets/prop-ghost-small.png" alt="" aria-hidden="true" />
+        <img class="scene-prop prop-cat" src="./assets/prop-cat.png" alt="" aria-hidden="true" />
         <div class="graves" id="graves"></div>
       </div>
 

@@ -147,7 +147,7 @@ src/terminal.js       terminal summary
 desktop/main.cjs      Electron main process, folder picker, scan IPC, seals
 desktop/preload.cjs   narrow contextBridge API
 desktop/app/          pixel cemetery scene, interactions and annual report
-desktop/app/scene.svg hand-built pixel night scene
+desktop/app/assets/   graveyard background, tombstone sprites and props
 desktop/app/fonts/    bundled Fusion Pixel 12px (SIL OFL 1.1)
 ```
 
@@ -155,9 +155,9 @@ The desktop renderer never gets filesystem access. It asks the main process to s
 
 ## Design notes
 
-- The desktop scene is built from DOM tombstones over a pannable/zoomable world, with CSS/SVG props rather than a static background image.
-- The night palette, stepped edges, mossy grass and pixel props are deliberate: a cemetery, not a SaaS dashboard.
-- Status drives colour, glow, cracks, flowers and the health copy. The same project can move between states as commits age.
+- The desktop scene combines a supplied pixel-art graveyard background with transparent tombstone and prop sprites. The tombstones themselves remain interactive DOM elements over a pannable/zoomable world, not one flat composite image.
+- The night palette, thick stone sprites, moss, flowers and props are deliberate: a cemetery, not a SaaS dashboard.
+- Status drives glow, the coloured badge and the health copy. The same project can move between states as commits age.
 - Everything is local and deterministic: no account, no telemetry, no GitHub API.
 
 ## Roadmap
@@ -170,7 +170,8 @@ The desktop renderer never gets filesystem access. It asks the main process to s
 ## Credits
 
 - [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) by TakWolf, SIL Open Font License 1.1. The license text is bundled at `desktop/app/fonts/OFL-fusion-pixel.txt`.
-- Language marks are small hand-drawn SVG approximations for identification, not official brand assets.
+- The graveyard background and sprite sheet were supplied by the project owner and are used as the desktop scene assets.
+- Language marks are used for language identification, not as official brand assets.
 
 ## License
 

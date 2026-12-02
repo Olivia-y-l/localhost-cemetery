@@ -118,240 +118,84 @@ button:disabled { opacity: .45; cursor: wait; }
 }
 .viewport.dragging { cursor: grabbing; }
 .viewport::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; box-shadow: inset 0 0 110px 22px rgba(7, 4, 19, .42); }
-.world { position: absolute; left: 0; top: 0; width: 2600px; transform-origin: 0 0; will-change: transform; }
-
-.sky { position: relative; width: 100%; height: 440px; }
-.scene-image { display: block; width: 100%; height: 100%; object-fit: fill; }
-.ground {
-  position: absolute; left: 0; right: 0; top: 350px; bottom: 0;
-  background:
-    radial-gradient(ellipse 360px 180px at 18% 24%, rgba(111, 158, 104, .2), transparent 70%),
-    radial-gradient(ellipse 420px 220px at 74% 54%, rgba(92, 141, 92, .16), transparent 70%),
-    radial-gradient(ellipse 260px 150px at 48% 78%, rgba(54, 94, 68, .22), transparent 72%),
-    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 5px),
-    repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 2px, transparent 2px 7px),
-    linear-gradient(180deg, #31573d 0%, #264a34 55%, #1c3828 100%);
-  border-top: 3px solid #1a3425;
+.world { position: absolute; left: 0; top: 0; width: 1900px; transform-origin: 0 0; will-change: transform; }
+.scene-photo {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: fill; image-rendering: pixelated; pointer-events: none; user-select: none;
 }
-.ground::before {
-  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(ellipse 32px 15px at 50% 50%, #736b61 0 46%, #4b4743 49% 67%, transparent 71%) 0 0 / 470px 330px,
-    radial-gradient(ellipse 18px 9px at 50% 50%, #7e866f 0 48%, transparent 66%) 0 0 / 330px 250px,
-    radial-gradient(ellipse 62px 30px at 50% 62%, #2d563d 0 46%, transparent 72%) 0 0 / 610px 430px,
-    radial-gradient(ellipse 34px 18px at 50% 62%, #376b46 0 44%, transparent 70%) 0 0 / 420px 330px,
-    linear-gradient(68deg, transparent 47%, rgba(136, 172, 117, .22) 48% 50%, transparent 51%) 0 0 / 96px 67px;
-  opacity: .62;
-  mask-image: linear-gradient(180deg, transparent 0, #000 14%);
+.scene-prop {
+  position: absolute; z-index: 2; height: auto; pointer-events: none;
+  image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(4,2,14,.28));
 }
-.ground::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image:
-    radial-gradient(circle, #e4bd63 0 4px, #a97e34 4px 5px, transparent 5.5px),
-    radial-gradient(circle, #b48be0 0 4px, #7b57a7 4px 5px, transparent 5.5px),
-    radial-gradient(circle, #e58b93 0 4px, #a95360 4px 5px, transparent 5.5px),
-    radial-gradient(circle, #f0e7b0 0 2px, transparent 2.5px),
-    radial-gradient(circle, #75a376 0 2px, transparent 2.5px);
-  background-size: 370px 250px, 480px 310px, 540px 280px, 220px 180px, 37px 41px;
-  background-position: 40px 24px, 190px 116px, 310px 48px, 90px 70px, 0 0;
-  opacity: .68;
-  mask-image: linear-gradient(180deg, transparent 0, #000 9%);
-}
-.path {
-  position: absolute; left: 50%; top: 354px; bottom: 0; width: 270px;
-  transform: translateX(-50%);
-  background:
-    radial-gradient(ellipse at 50% 8px, rgba(255,255,255,.11) 0 13px, transparent 14px) 0 0 / 72px 27px,
-    radial-gradient(ellipse at 50% 8px, rgba(255,255,255,.07) 0 12px, transparent 13px) 36px 14px / 72px 27px,
-    repeating-linear-gradient(180deg, rgba(255,255,255,.04) 0 2px, transparent 2px 20px),
-    linear-gradient(180deg, #8c7b9b 0%, #79698b 60%, #5d5272 100%);
-  clip-path: polygon(31% 0, 69% 0, 96% 100%, 4% 100%);
-  opacity: .62;
-  box-shadow: inset 0 0 30px rgba(0,0,0,.28);
-}
-.path::before {
-  content: ""; position: absolute; left: 50%; top: -12px; width: 240px; height: 180px;
-  transform: translateX(-50%); pointer-events: none;
-  background: radial-gradient(ellipse at 50% 20%, rgba(255,196,88,.3), transparent 68%);
-}
-.fence-bottom {
-  position: absolute; left: 0; right: 0; bottom: 60px; height: 100px; z-index: 2;
-  background:
-    linear-gradient(180deg, transparent 0 22px, #16102e 22px 28px, transparent 28px 54px, #16102e 54px 60px, transparent 60px),
-    repeating-linear-gradient(90deg, transparent 0 22px, #211942 22px 30px, transparent 30px 52px);
-  border-bottom: 8px solid #0d0920;
-}
-.fence-side {
-  position: absolute; top: 350px; bottom: 0; width: 26px; z-index: 2;
-  background: repeating-linear-gradient(180deg, #211942 0 28px, transparent 28px 54px);
-  opacity: .7;
-}
-.fence-side.left { left: 0; border-right: 4px solid #0d0920; }
-.fence-side.right { right: 0; border-left: 4px solid #0d0920; }
-
-.sign-duck { display: none; }
-
-.lantern { position: absolute; left: 118px; bottom: 325px; z-index: 4; width: 96px; height: 198px; }
-.lantern::after { content: ""; position: absolute; left: -16px; bottom: -13px; z-index: -1; width: 142px; height: 36px; border-radius: 7px; background: linear-gradient(180deg, #4b426b, #2b2449 58%, #19132f); box-shadow: inset 0 3px 0 rgba(255,255,255,.1), 0 6px 0 rgba(4,2,12,.28); }
-.lantern-post { position: absolute; left: 43px; bottom: 8px; width: 10px; height: 128px; background: #2c2147; border: 3px solid #0d0920; }
-.lantern-box { position: absolute; left: 20px; top: 15px; width: 56px; height: 70px; border: 4px solid #0d0920; border-radius: 5px; background: #f6b84e; box-shadow: inset 0 0 0 4px #6b4d1c, 0 0 32px rgba(246,184,78,.48); animation: lantern-flicker 4s infinite; }
-.lantern-box::before { content: ""; position: absolute; left: 7px; right: 7px; top: 6px; height: 4px; background: #fff0b0; box-shadow: 0 11px #fff0b0, 0 22px #fff0b0, 0 33px #fff0b0; opacity: .5; }
-.lantern-box i { position: absolute; left: 50%; top: 50%; width: 14px; height: 28px; transform: translate(-50%,-50%); background: #fff3bf; clip-path: polygon(50% 0,100% 70%,72% 100%,28% 100%,0 70%); }
-.lantern-glow { position: absolute; left: -72px; top: -46px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(246,184,78,.34), transparent 68%); animation: glow-pulse 4s infinite; }
-@keyframes lantern-flicker { 0%,100%{opacity:1} 42%{opacity:.86} 46%{opacity:1} 62%{opacity:.76} 66%{opacity:1} }
-@keyframes glow-pulse { 0%,100%{opacity:.85} 50%{opacity:.55} }
-
-.cat { position: absolute; left: 180px; bottom: 185px; z-index: 4; width: 126px; height: 114px; filter: drop-shadow(0 5px 0 rgba(0,0,0,.35)); }
-.cat::before { content: ""; position: absolute; left: -10px; right: -8px; bottom: -10px; height: 29px; z-index: -1; border-radius: 7px; background: linear-gradient(180deg, #4d446e, #2c254b 58%, #19132f); box-shadow: inset 0 3px 0 rgba(255,255,255,.1), 0 6px 0 rgba(4,2,12,.3); }
-.cat svg { width: 100%; height: 100%; }
-.cat path:last-child { transform-origin: 96px 82px; animation: cat-tail 2.4s ease-in-out infinite; }
-@keyframes cat-tail { 0%,100%{transform:rotate(0)} 50%{transform:rotate(12deg)} }
-
-.ghost { position: absolute; z-index: 5; width: 34px; height: 42px; border-radius: 17px 17px 5px 5px; background: #e7e1ff; box-shadow: 0 0 18px rgba(214,205,255,.45); opacity: .8; }
-.ghost::before, .ghost::after { content: ""; position: absolute; width: 9px; height: 9px; background: #e7e1ff; bottom: -5px; }
-.ghost::before { left: 2px; clip-path: polygon(0 0,100% 0,100% 100%); }
-.ghost::after { right: 2px; clip-path: polygon(0 0,100% 0,0 100%); }
-.ghost i { position: absolute; top: 14px; width: 4px; height: 6px; border-radius: 2px; background: #33265d; }
-.ghost i:first-child { left: 9px; }
-.ghost i:last-child { right: 9px; }
-.ghost-a { left: 1420px; top: 220px; animation: ghost-drift 16s ease-in-out infinite; }
-.ghost-b { left: 400px; top: 206px; width: 26px; height: 33px; opacity: .5; animation: ghost-drift 21s ease-in-out infinite reverse; }
-@keyframes ghost-drift { 0%,100%{transform:translate(0,0)} 25%{transform:translate(44px,-18px)} 50%{transform:translate(80px,4px)} 75%{transform:translate(32px,-26px)} }
-
-.fog { position: absolute; left: 0; right: 0; top: 300px; height: 240px; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(92,80,145,.16), transparent); filter: blur(10px); }
+.prop-sign { left: 165px; top: 610px; width: 156px; }
+.prop-ghost { left: 1060px; top: 382px; width: 92px; opacity: .9; animation: ghost-drift 16s ease-in-out infinite; }
+.prop-ghost-small { left: 1230px; top: 430px; width: 64px; opacity: .7; animation: ghost-drift 21s ease-in-out infinite reverse; }
+.prop-cat { left: 115px; top: 830px; width: 145px; }
+@keyframes ghost-drift { 0%,100%{transform:translate(0,0)} 25%{transform:translate(32px,-14px)} 50%{transform:translate(58px,4px)} 75%{transform:translate(22px,-20px)} }
 
 /* ---------- graves ---------- */
 .graves { position: absolute; inset: 0; z-index: 3; }
 .grave {
-  --stone-hi: #686293;
-  --stone-mid: #49446f;
-  --stone-low: #322e54;
   --accent: #8b8aa8;
-  position: absolute; width: 168px; height: 214px;
+  position: absolute; width: 210px; height: 260px;
   padding: 0; border: 0; background: none; color: var(--ink);
   cursor: pointer;
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg));
   transition: transform .16s ease, filter .16s ease, opacity .18s ease;
 }
-.grave:hover { transform: translate(-50%, -55%) rotate(var(--tilt, 0deg)) scale(1.04); z-index: 5; }
+.grave:hover { transform: translate(-50%, -55%) rotate(var(--tilt, 0deg)) scale(1.035); z-index: 5; }
 .grave.filtered { opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -50%) scale(.7); }
 .grave::before {
-  content: ""; position: absolute; left: 50%; bottom: 0; width: 190px; height: 30px;
+  content: ""; position: absolute; left: 50%; bottom: 2px; width: 200px; height: 38px;
   transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 48%, rgba(3, 7, 4, .7), rgba(3, 7, 4, .28) 58%, transparent 74%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(3, 7, 4, .7), rgba(3, 7, 4, .24) 58%, transparent 74%);
 }
 .grave::after {
-  content: ""; position: absolute; left: 50%; bottom: 4px; z-index: 0; width: 190px; height: 62px;
+  content: ""; position: absolute; left: 50%; bottom: 2px; z-index: 0; width: 210px; height: 76px;
   transform: translateX(-50%); border-radius: 50%; opacity: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 55%, rgba(111,224,160,.34), rgba(111,224,160,.08) 55%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 55%, rgba(111,224,160,.38), rgba(111,224,160,.08) 55%, transparent 72%);
 }
+.grave[data-status="active"] { --accent: var(--green); }
+.grave[data-status="dormant"] { --accent: var(--yellow); }
+.grave[data-status="missing"] { --accent: var(--orange); }
+.grave[data-status="abandoned"] { --accent: var(--red); }
+.grave[data-status="sealed"] { --accent: var(--purple); }
+.grave[data-status="unborn"] { --accent: #8b8aa8; opacity: .76; }
 .grave[data-status="active"]::after { opacity: 1; }
-.grave[data-status="sealed"]::after { opacity: .8; background: radial-gradient(ellipse at 50% 55%, rgba(167,139,250,.28), transparent 70%); }
-.grave.selected::after { opacity: 1; background: radial-gradient(ellipse at 50% 55%, rgba(255,209,104,.38), rgba(255,196,74,.1) 55%, transparent 72%); }
-.stone-side {
-  position: absolute; inset: 0 9px 38px; z-index: 0;
-  border-radius: 80px 80px 8px 8px;
-  background:
-    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 8px),
-    linear-gradient(90deg, #1a1434, #282047 64%, #0f0b1e);
-  transform: translate(8px, 11px);
-  filter: brightness(.88);
+.grave[data-status="sealed"]::after { opacity: .85; background: radial-gradient(ellipse at 50% 55%, rgba(167,139,250,.34), transparent 70%); }
+.stone-art {
+  position: absolute; left: 50%; bottom: 26px; z-index: 2;
+  width: 210px; height: auto; transform: translateX(-50%);
+  image-rendering: pixelated; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 7px 0 rgba(4,2,12,.35));
 }
-.grave-base {
-  position: absolute; left: 7px; right: 7px; bottom: 5px; height: 31px; z-index: 1;
-  border-radius: 8px 8px 14px 14px;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.14), transparent 34%),
-    linear-gradient(180deg, #494174, #2b2452 56%, #17112f);
-  box-shadow: inset 0 3px 0 rgba(255,255,255,.1), inset 0 -6px 0 rgba(0,0,0,.34);
-  transform: translate(4px, 4px);
-  filter: drop-shadow(0 5px 0 rgba(4,2,12,.34));
-}
-.stone-frame {
-  position: absolute; inset: 0 9px 38px; z-index: 2;
-  padding: 5px;
-  border-radius: 80px 80px 8px 8px;
-  background: linear-gradient(180deg, #100c24, #070512);
-  filter: drop-shadow(0 4px 0 rgba(4, 2, 12, .3));
-}
-.stone-frame::after {
-  content: ""; position: absolute; inset: 5px; z-index: 4; pointer-events: none;
-  border-radius: 76px 76px 5px 5px;
-  background:
-    radial-gradient(130% 70% at 20% 0%, rgba(255,255,255,.17), transparent 48%),
-    linear-gradient(90deg, rgba(255,255,255,.14) 0 3%, transparent 9% 86%, rgba(0,0,0,.36) 97%),
-    linear-gradient(180deg, rgba(255,255,255,.14) 0 3%, transparent 14% 86%, rgba(0,0,0,.28) 98%);
-  box-shadow: inset 6px 6px 0 rgba(255,255,255,.06), inset -7px -7px 0 rgba(0,0,0,.18);
-}
-.stone-face {
-  position: relative; width: 100%; height: 100%;
-  display: flex; flex-direction: column; align-items: center;
-  padding: 48px 10px 16px;
-  border-radius: 76px 76px 5px 5px;
-  background:
-    radial-gradient(120% 65% at 24% 0%, rgba(255,255,255,.18), transparent 52%),
-    radial-gradient(circle at 20% 28%, rgba(255,255,255,.085) 0 1px, transparent 1.5px) 0 0 / 29px 37px,
-    radial-gradient(circle at 70% 62%, rgba(0,0,0,.12) 0 1px, transparent 1.5px) 0 0 / 25px 31px,
-    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 7px),
-    linear-gradient(90deg, rgba(255,255,255,.045), transparent 12% 88%, rgba(0,0,0,.17)),
-    linear-gradient(180deg, var(--stone-hi), var(--stone-mid) 62%, var(--stone-low));
-  box-shadow: inset 5px 5px 0 rgba(255,255,255,.07), inset -7px -7px 0 rgba(0,0,0,.2);
-}
-.grave[data-status="active"] { --stone-hi: #828db8; --stone-mid: #5d6b94; --stone-low: #414f77; --accent: var(--green); }
-.grave[data-status="dormant"] { --stone-hi: #817aa8; --stone-mid: #5e5782; --stone-low: #443e64; --accent: var(--yellow); }
-.grave[data-status="missing"] { --stone-hi: #866d8b; --stone-mid: #634c68; --stone-low: #49374f; --accent: var(--orange); }
-.grave[data-status="abandoned"] { --stone-hi: #785f7b; --stone-mid: #594659; --stone-low: #3e3044; --accent: var(--red); }
-.grave[data-status="sealed"] { --stone-hi: #8068b8; --stone-mid: #5d4a90; --stone-low: #3f316c; --accent: var(--purple); }
-.grave[data-status="unborn"] { --stone-hi: #5e5a82; --stone-mid: #494569; --stone-low: #35314e; --accent: #8b8aa8; opacity: .72; }
-
-.stone-face::after {
-  content: ""; position: absolute; inset: 9px; z-index: 2; border: 2px solid rgba(255,255,255,.055); border-radius: 68px 68px 3px 3px; pointer-events: none;
-}
-.grave[data-status="abandoned"] .stone-face::before,
-.grave[data-status="missing"] .stone-face::before {
-  content: ""; position: absolute; inset: 20px 14px 32px; pointer-events: none; opacity: .28; border-radius: 50% 50% 0 0;
-  background:
-    linear-gradient(105deg, transparent 47%, #0e0b1b 48% 49%, transparent 50%),
-    linear-gradient(75deg, transparent 56%, #0e0b1b 57% 58%, transparent 59%);
-}
-.grave[data-status="sealed"] .stone-face::before {
-  content: "⛓"; position: absolute; z-index: 5; right: 12px; top: 18px; color: #d8c7ff; font-size: 20px; text-shadow: 0 2px 0 #0b081c;
-}
-.grave[data-status="active"] .stone-frame { filter: drop-shadow(0 0 6px rgba(111,224,160,.5)) drop-shadow(0 4px 0 rgba(4,2,12,.32)); }
-.grave[data-status="sealed"] .stone-frame { filter: drop-shadow(0 0 7px rgba(167,139,250,.45)) drop-shadow(0 4px 0 rgba(4,2,12,.32)); }
-.grave.selected {
-  transform: translate(-50%, -56%) rotate(var(--tilt, 0deg)) scale(1.055);
-  z-index: 7;
-  filter: drop-shadow(0 0 10px rgba(255,214,116,.8)) drop-shadow(0 0 22px rgba(255,196,74,.4));
-}
-.grave.selected .stone-frame { filter: drop-shadow(0 0 5px rgba(255,226,150,.9)) drop-shadow(0 0 16px rgba(255,189,70,.65)) drop-shadow(0 4px 0 rgba(4,2,12,.32)); }
-
-.lang-icon {
-  width: 58px; height: 58px; flex: none; margin-bottom: 8px;
-  filter: drop-shadow(2px 3px 0 rgba(0,0,0,.38));
-}
-.lang-icon svg { display: block; width: 100%; height: 100%; }
+.grave[data-status="active"] .stone-art { filter: drop-shadow(0 0 7px rgba(111,224,160,.52)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
+.grave[data-status="sealed"] .stone-art { filter: drop-shadow(0 0 8px rgba(167,139,250,.48)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
 .grave-name {
-  max-width: 96%; color: #fff7e9; font-size: 18px; font-weight: 400; line-height: 1.14;
+  position: absolute; left: 50%; bottom: 64px; z-index: 4;
+  width: 170px; transform: translateX(-50%);
+  padding: 1px 4px 2px;
+  background: linear-gradient(180deg, rgba(25,15,51,.22), rgba(25,15,51,.52));
+  color: #fff8ea; font-size: 19px; font-weight: 400; line-height: 1.08;
   text-align: center; overflow: hidden; text-overflow: ellipsis;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
-  text-shadow: 0 2px 0 rgba(0,0,0,.48), 0 -1px 0 rgba(255,255,255,.1);
+  text-shadow: 0 2px 0 rgba(13,8,30,.9), 0 0 4px rgba(13,8,30,.8), 0 -1px 0 rgba(255,255,255,.15);
 }
 .status-pill {
-  position: absolute; left: 50%; bottom: 19px; z-index: 6;
+  position: absolute; left: 50%; bottom: 0; z-index: 6;
   display: inline-flex; align-items: center; gap: 7px;
-  padding: 4px 14px 5px; border: 2px solid rgba(10, 6, 24, .45); border-radius: 999px;
-  background: var(--accent); color: #171220; font-size: 12px; line-height: 1.2; font-weight: 400;
-  box-shadow: 0 3px 0 rgba(5,3,15,.28), inset 0 2px 0 rgba(255,255,255,.38);
+  padding: 4px 14px 5px; border: 2px solid rgba(10, 6, 24, .55); border-radius: 999px;
+  background: var(--accent); color: #171220; font-size: 16px; line-height: 1.1; font-weight: 400;
+  box-shadow: 0 3px 0 rgba(5,3,15,.34), inset 0 2px 0 rgba(255,255,255,.38);
   transform: translateX(-50%);
 }
 .status-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #171220; opacity: .7; }
-.grave-deco { position: absolute; left: 50%; bottom: 8px; z-index: 4; width: 172px; height: 34px; transform: translateX(-50%); pointer-events: none; }
-.grave[data-status="active"] .grave-deco { background: radial-gradient(circle at 8px 20px, #f0c674 0 5px, transparent 5.5px), radial-gradient(circle at 24px 9px, #ee8fa4 0 4px, transparent 4.5px), radial-gradient(circle at 43px 24px, #b79bff 0 4px, transparent 4.5px), radial-gradient(circle at 148px 9px, #f0c674 0 4px, transparent 4.5px), radial-gradient(circle at 163px 22px, #ee8fa4 0 5px, transparent 5.5px), radial-gradient(circle at 137px 24px, #8fdf9f 0 4px, transparent 4.5px); }
-.grave[data-status="dormant"] .grave-deco { background: radial-gradient(circle at 14px 20px, #d9c582 0 4px, transparent 4.5px), radial-gradient(circle at 38px 8px, #8cbf86 0 4px, transparent 4.5px), radial-gradient(circle at 146px 21px, #c9a4d8 0 4px, transparent 4.5px), radial-gradient(circle at 163px 9px, #e8d99a 0 4px, transparent 4.5px); }
-.grave[data-status="missing"] .grave-deco { background: radial-gradient(circle at 18px 18px, #d9b4dd 0 4px, transparent 4.5px), radial-gradient(circle at 153px 12px, #efe1a3 0 4px, transparent 4.5px), linear-gradient(75deg, transparent 6%, #6c8860 7% 10%, transparent 11% 36%, #5b7854 37% 40%, transparent 41% 76%, #789267 77% 80%, transparent 81%); }
-.grave[data-status="abandoned"] .grave-deco { background: radial-gradient(circle at 30px 14px, #bd9acb 0 3px, transparent 3.5px), radial-gradient(circle at 142px 20px, #d7c886 0 3px, transparent 3.5px), linear-gradient(80deg, transparent 5%, #58704d 6% 10%, transparent 11% 35%, #466044 36% 40%, transparent 41% 64%, #5b744e 65% 69%, transparent 70% 88%, #415a3f 89% 93%, transparent 94%); opacity: .92; }
-.grave[data-status="sealed"] .grave-deco { background: radial-gradient(circle at 12px 21px, #a78bfa 0 4px, transparent 4.5px), radial-gradient(circle at 32px 8px, #d8c7ff 0 4px, transparent 4.5px), radial-gradient(circle at 150px 20px, #8466d7 0 4px, transparent 4.5px), radial-gradient(circle at 164px 8px, #c9b5ff 0 4px, transparent 4.5px); }
+.grave.selected {
+  transform: translate(-50%, -56%) rotate(var(--tilt, 0deg)) scale(1.04);
+  z-index: 7;
+}
+.grave.selected::after { opacity: 1; background: radial-gradient(ellipse at 50% 55%, rgba(255,209,104,.46), rgba(255,196,74,.12) 55%, transparent 72%); }
+.grave.selected .stone-art { filter: drop-shadow(0 0 10px rgba(255,224,140,.9)) drop-shadow(0 0 20px rgba(255,190,66,.55)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
 .grave-cat {
   display: none; position: absolute; left: 50%; top: -36px; z-index: 8;
   width: 102px; height: 59px; transform: translateX(-50%) rotate(-3deg);
