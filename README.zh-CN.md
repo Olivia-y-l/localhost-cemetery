@@ -2,53 +2,68 @@
 
 **项目不会死，只是不再有人提交。**
 
-扫描一个本地目录，找出所有 Git 仓库，把那些没人再更新的项目变成一份可以分享的墓地报告。只读：不删除、不上传文件内容、不联网。
+一个真正可以走进去的像素风本地项目墓地：打开一个目录，每个 Git 仓库都会变成一块墓碑。点开墓碑，能看到它最后一次提交、代码规模、依赖、健康状态和墓志铭。同一套扫描器还带一个零依赖 Node CLI，可以生成可分享的 HTML 报告。
 
-![Localhost Cemetery 演示](docs/demo.png)
+<img src="docs/desktop.png" width="1100" alt="Localhost Cemetery 桌面墓地" />
 
-## 它做什么
+<sub>截图使用示例数据。</sub>
 
-- 按指定深度查找 Git 仓库。
-- 读取第一次/最后一次提交、提交数、分支、未提交改动和远端地址。
-- 识别主要语言和项目清单（`package.json`、`pyproject.toml`、`Cargo.toml`、`go.mod`…）。
-- 给项目分状态：
+## 桌面墓地
 
-| 状态 | 规则 |
-| --- | --- |
-| 活跃 · active | 最近 30 天有提交 |
-| 休眠 · dormant | 30–180 天没有提交 |
-| 失联 · missing | 180–365 天没有提交 |
-| 入土 · abandoned | 超过一年没有提交 |
-| 未出生 · unborn | 仓库存在，但还没有第一次提交 |
+这不是在背景图上摆一排卡片，而是一个可以探索的场景：
 
-- 把 `my-app`、`my-app-final`、`my-app-final-2`、`my-app copy` 这类疑似重名项目分组。
-- 生成自包含、可交互的 HTML 报告（筛选、搜索、排序）和 JSON。
-- 终端里直接输出摘要。
+- 每个仓库都是场景里的一块墓碑，整片墓园可以拖动、缩放。
+- 活跃、休眠、失联、入土、未出生、手动封存的项目拥有不同的石材颜色、墓碑装饰和状态灯。
+- 点击墓碑查看最后提交、代码规模、依赖数量、提交/文件数、健康状态、存活时间、分支、仓库体积和一句墓志铭。
+- 底部按状态筛选，顶部统计和筛选计数实时更新。
+- 拖动平移，滚轮或 `+ / −` 缩放，按 `FIT`（或 `0` / `F`）适应窗口。
+- 随时重新扫描当前目录，或换一个目录。
+- 可以手动封存项目；封存状态保存在本地，重启后还在。不会删除任何东西。
+- 幽灵、猫、鸭子路牌和忽明忽暗的路灯让墓园不至于太安静，偶尔还会说两句话。
+- 年度报告汇总新墓碑、提交、代码行、最长寿项目和主要语言。
 
-## 安装
+### 运行桌面版
 
 ```bash
 git clone https://github.com/Olivia-y-l/localhost-cemetery.git
-cd localhost-cemetery
-npm link
+cd localhost-cemetery/desktop
+npm install
+npm start
 ```
 
-Node 18+，没有运行时依赖。
+首次安装后，也可以在仓库根目录运行：
 
-直接运行：
+```bash
+npm run desktop
+```
+
+不想用文件夹选择器，直接指定目录：
+
+```bash
+cd desktop
+npm start -- --root "D:\projects"
+```
+
+上次扫描的目录会被记住。CLI 需要 Node 18+；Electron 自带运行时。
+
+## CLI 与 HTML 报告
+
+桌面版和 CLI 共用同一套扫描器。CLI 没有运行时依赖。
+
+```bash
+npm link
+cemetery ~/dev
+```
+
+不安装直接运行：
 
 ```bash
 node bin/cemetery.js --help
 ```
 
-## 用法
-
 ```bash
 # 扫描当前目录
 cemetery
-
-# 扫描指定目录
-cemetery ~/dev
 
 # 扫深一点
 cemetery ~/code --depth 3
@@ -63,6 +78,8 @@ cemetery ~/dev --out docs/graveyard.html --open
 cemetery ~/dev --json graveyard.json
 cemetery ~/dev --json - --no-html
 ```
+
+<img src="docs/report.png" width="720" alt="自包含的 HTML 墓地报告" />
 
 ### 参数
 
@@ -80,25 +97,34 @@ cemetery ~/dev --json - --no-html
 | `--no-color` | 自动 | 关闭终端颜色 |
 | `--quiet` | 关 | 不打印进度和终端列表 |
 
-## 报告
+生成的 HTML 完全自包含：内联 CSS、内联 JavaScript，没有外部字体或 CDN。包含状态筛选和实时计数、搜索、排序、墓碑卡片、重名标签和年度总结。
 
-生成的 HTML 完全自包含：内联 CSS、内联 JavaScript，没有外部字体或 CDN。包含：
+## 它会找到什么
 
-- 状态筛选和实时计数；
-- 按项目名、路径、语言搜索；
-- 按未更新时间、提交数、名称排序；
-- 墓碑卡片：最后提交、存活时间、语言、文件数、大小、未提交状态、重名标签；
-- 年度总结和聚合统计。
+- 指定深度内的 Git 仓库。
+- 第一次/最后一次提交、提交数、分支、未提交改动、远端和最后一条提交信息。
+- 主要语言和项目清单（`package.json`、`pyproject.toml`、`Cargo.toml`、`go.mod`…）。
+- 本地源码行数和常见生态的依赖数量。
+- `my-app`、`my-app-final`、`my-app-final-2`、`my-app copy` 这类疑似重名项目。
+
+| 状态 | 规则 |
+| --- | --- |
+| 活跃 · active | 最近 30 天有提交 |
+| 休眠 · dormant | 30–180 天没有提交 |
+| 失联 · missing | 180–365 天没有提交 |
+| 入土 · abandoned | 超过一年没有提交 |
+| 未出生 · unborn | 仓库存在，但还没有第一次提交 |
+| 封存 · sealed | 在桌面版里手动按下静音键 |
 
 状态基于**最后一次 commit 的日期**，不是文件夹修改时间。昨天动过文件但一年没提交，仍然算入土。
 
 ## 安全与隐私
 
-- 只扫描你传入的目录。
+- 只扫描你选择的目录。
 - 跳过 `.git`、`node_modules`、`vendor`、虚拟环境、构建产物和隐藏目录。
-- 只读 Git 元数据、文件扩展名和 package.json 元信息，**不读取源码内容**。
+- 读取 Git 元数据、文件名/扩展名、项目清单，并**在本地**读取源码文件来统计代码行数和依赖数量；不会上传任何内容。
 - 从不删除、重命名或修改项目。
-- 不发网络请求。
+- 不发网络请求。桌面渲染进程启用了 Content-Security-Policy 和 Electron 沙箱，外部窗口与页面跳转被禁止。
 - HTML/JSON 只写到你指定的位置。
 
 重名检测刻意保守，只基于名称，是线索，不是两个项目相同的证明。
@@ -109,22 +135,35 @@ cemetery ~/dev --json - --no-html
 npm test
 ```
 
-15 个测试覆盖仓库发现与深度限制、状态边界、重名归一化、真实 Git 检查（包括未出生仓库）、聚合统计、HTML 转义和 CLI 端到端。
+17 个测试覆盖仓库发现与深度限制、状态边界、重名归一化、真实 Git 检查（包括未出生仓库）、本地代码行/依赖统计、聚合统计、HTML 转义、CLI 端到端和桌面外壳资源。
 
 ```text
-bin/cemetery.js     CLI
-src/discover.js     仓库发现与跳过规则
-src/inspect.js      Git、语言、项目清单检查
-src/classify.js     状态、重名、统计
-src/report.js       自包含 HTML 报告
-src/terminal.js     终端摘要
+bin/cemetery.js       CLI
+src/discover.js       仓库发现与跳过规则
+src/inspect.js        Git、语言、清单和本地代码指标
+src/classify.js       状态、重名、统计
+src/report.js         自包含 HTML 报告
+src/terminal.js       终端摘要
+desktop/main.cjs      Electron 主进程、文件夹选择、扫描 IPC、封存
+desktop/preload.cjs   收窄的 contextBridge API
+desktop/app/          像素墓地场景、交互与年度报告
 ```
+
+桌面渲染进程没有文件系统权限，只能通过一小段 IPC 桥请主进程扫描并接收 JSON。
 
 ## 设计说明
 
-- 报告是一块安静、长苔的墓地，不是 SaaS 仪表盘：衬线标题、骨白文字、墓碑卡片，没有彩带。
-- 卡片故意紧凑；真正有意思的是日期跨度、最后一条提交信息、活了多久。
+- 桌面场景由可平移/缩放世界里的 DOM 墓碑组成，幽灵、猫、路牌都是 CSS/SVG，而不是一张静态背景图。
+- 夜色、阶梯状石边、长苔的草地和像素道具是故意的：这里是墓地，不是 SaaS 仪表盘。
+- 状态决定颜色、发光、裂纹、花和健康文案。同一个项目会随着提交变旧在状态之间移动。
 - 全部本地、确定性；没有账号、没有埋点、没有 GitHub API。
+
+## Roadmap
+
+- Windows/macOS 安装包。
+- 项目特别多时切换多片墓园区域。
+- 每块墓碑拥有项目专属的形状和装饰。
+- 导入已归档的项目历史。
 
 ## License
 

@@ -6,3 +6,6 @@ node_modules/
 coverage/
 graveyard.html
 graveyard.json
+.tmp-electron-profile/
+desktop/preview*.png
+desktop/electron-preview.png

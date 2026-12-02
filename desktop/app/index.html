@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>Localhost Cemetery</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span class="ghost-icon"><i></i><i></i></span>
+        </div>
+        <div class="brand-copy">
+          <h1>Localhost Cemetery</h1>
+          <p>RIP your abandoned projects... but maybe someday?</p>
+        </div>
+      </div>
+
+      <div class="top-stats" aria-label="项目统计">
+        <div class="stat">
+          <span class="stat-icon folder" aria-hidden="true"></span>
+          <strong id="statTotal">0</strong>
+          <em>总项目</em>
+        </div>
+        <div class="stat">
+          <span class="stat-icon check" aria-hidden="true"></span>
+          <strong id="statActive">0</strong>
+          <em>活跃项目</em>
+        </div>
+        <div class="stat">
+          <span class="stat-icon pause" aria-hidden="true"></span>
+          <strong id="statDormant">0</strong>
+          <em>已休眠</em>
+        </div>
+        <div class="stat">
+          <span class="stat-icon skull" aria-hidden="true"></span>
+          <strong id="statMissing">0</strong>
+          <em>失联</em>
+        </div>
+        <div class="stat">
+          <span class="stat-icon lock" aria-hidden="true"></span>
+          <strong id="statSealed">0</strong>
+          <em>已封存</em>
+        </div>
+      </div>
+
+      <button class="annual-card" id="annualBtn" type="button">
+        <span class="annual-icon" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="annual-copy">
+          <strong id="annualYear">年度报告</strong>
+          <em id="annualLine">扫描后生成</em>
+        </span>
+        <span class="annual-arrow">›</span>
+      </button>
+    </header>
+
+    <main class="viewport" id="viewport">
+      <div class="world" id="world">
+        <div class="sky">
+          <svg viewBox="0 0 2600 440" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1a123f" />
+                <stop offset=".55" stop-color="#2b205f" />
+                <stop offset="1" stop-color="#3c2d70" />
+              </linearGradient>
+              <linearGradient id="moonGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff4d6" />
+                <stop offset="1" stop-color="#e3cba6" />
+              </linearGradient>
+              <radialGradient id="moonGlow">
+                <stop offset="0" stop-color="#fff2cf" stop-opacity=".28" />
+                <stop offset="1" stop-color="#fff2cf" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="windowGlow">
+                <stop offset="0" stop-color="#ffbf58" stop-opacity=".38" />
+                <stop offset="1" stop-color="#ffbf58" stop-opacity="0" />
+              </radialGradient>
+              <pattern id="stars" width="240" height="160" patternUnits="userSpaceOnUse">
+                <rect x="20" y="28" width="4" height="4" fill="#d9d4ff" opacity=".8" />
+                <rect x="88" y="70" width="3" height="3" fill="#b9b1ff" opacity=".55" />
+                <rect x="164" y="22" width="4" height="4" fill="#fff0c4" opacity=".7" />
+                <rect x="212" y="106" width="3" height="3" fill="#d9d4ff" opacity=".45" />
+                <rect x="48" y="128" width="3" height="3" fill="#fff0c4" opacity=".5" />
+              </pattern>
+            </defs>
+
+            <rect width="2600" height="440" fill="url(#skyGrad)" />
+            <rect width="2600" height="440" fill="url(#stars)" opacity=".7" />
+
+            <circle cx="520" cy="112" r="150" fill="url(#moonGlow)" />
+            <circle cx="520" cy="112" r="66" fill="url(#moonGrad)" />
+            <rect x="490" y="82" width="16" height="12" fill="#cbb58f" opacity=".55" />
+            <rect x="532" y="128" width="20" height="14" fill="#cbb58f" opacity=".45" />
+            <rect x="552" y="92" width="10" height="10" fill="#cbb58f" opacity=".4" />
+
+            <path d="M0 334l180-66 150 36 210-58 220 44 190-34 190 54 220-66 200 52 190-36 240 60 220-28 190 40v100H0z" fill="#211a4a" />
+            <path d="M0 378l240-50 220 28 250-26 210 24 220-38 220 36 240-20 210 34 170-30 220 32 190-26v92H0z" fill="#1a153b" />
+
+            <g fill="#14203a">
+              <rect x="1180" y="234" width="240" height="146" />
+              <path d="M1148 238l152-96 152 96z" fill="#241c4c" />
+              <path d="M1210 160v-54h26v38z" fill="#201942" />
+              <rect x="1236" y="190" width="30" height="34" fill="#382c68" />
+              <rect x="1300" y="190" width="30" height="34" fill="#ffbf58" opacity=".8" />
+              <rect x="1296" y="302" width="58" height="78" fill="#2b224f" />
+              <rect x="1306" y="312" width="38" height="68" fill="#f2a33c" opacity=".75" />
+              <rect x="1196" y="286" width="30" height="34" fill="#ffbf58" opacity=".55" />
+              <rect x="1340" y="286" width="30" height="34" fill="#ffbf58" opacity=".55" />
+            </g>
+            <ellipse cx="1320" cy="330" rx="180" ry="80" fill="url(#windowGlow)" />
+
+            <g fill="#172a26">
+              <rect x="120" y="230" width="26" height="160" fill="#1b1536" />
+              <path d="M42 248l34-70 40 24 26-54 52 38 30 62z" fill="#1c3a31" />
+              <path d="M18 306l58-48 42 30 54-42 54 44 34 36H18z" fill="#152b25" />
+              <rect x="2360" y="220" width="26" height="170" fill="#1b1536" />
+              <path d="M2270 256l48-74 44 36 44-58 54 52 38 64z" fill="#1b392f" />
+              <path d="M2230 322l58-54 54 38 56-40 60 42 46 36h-274z" fill="#142b24" />
+            </g>
+
+            <g fill="#100d26">
+              <rect x="0" y="366" width="2600" height="8" />
+              <rect x="30" y="374" width="6" height="54" />
+              <rect x="70" y="374" width="6" height="54" />
+              <rect x="110" y="374" width="6" height="54" />
+              <rect x="150" y="374" width="6" height="54" />
+              <rect x="190" y="374" width="6" height="54" />
+              <rect x="230" y="374" width="6" height="54" />
+              <rect x="2340" y="342" width="6" height="44" />
+              <rect x="2380" y="342" width="6" height="44" />
+              <rect x="2420" y="342" width="6" height="44" />
+              <rect x="2460" y="342" width="6" height="44" />
+              <rect x="2500" y="342" width="6" height="44" />
+              <rect x="2540" y="342" width="6" height="44" />
+            </g>
+
+            <g transform="translate(300 274)">
+              <rect x="0" y="0" width="282" height="108" rx="4" fill="#3a2a36" stroke="#0d0a1c" stroke-width="6" />
+              <rect x="12" y="12" width="258" height="84" fill="#4a3540" opacity=".65" />
+              <text x="24" y="42" fill="#dbc6b0" font-family="'Courier New', monospace" font-size="17">Some projects</text>
+              <text x="24" y="66" fill="#dbc6b0" font-family="'Courier New', monospace" font-size="17">never say goodbye...</text>
+              <text x="24" y="87" fill="#8d796f" font-family="'Courier New', monospace" font-size="10">— the graveyard keeper</text>
+              <g transform="translate(210 -46)">
+                <ellipse cx="22" cy="32" rx="20" ry="16" fill="#ffd43b" stroke="#0d0a1c" stroke-width="3" />
+                <circle cx="22" cy="12" r="12" fill="#ffe066" stroke="#0d0a1c" stroke-width="3" />
+                <circle cx="18" cy="10" r="2" fill="#211a2e" />
+                <circle cx="27" cy="10" r="2" fill="#211a2e" />
+                <path d="M31 13l9 3-9 4z" fill="#f08c00" stroke="#0d0a1c" stroke-width="2" />
+              </g>
+            </g>
+
+            <g transform="translate(1120 336)">
+              <rect x="0" y="0" width="400" height="6" fill="#5c4a67" opacity=".7" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="ground"></div>
+        <div class="path"></div>
+        <div class="fence-side left"></div>
+        <div class="fence-side right"></div>
+        <div class="fence-bottom"></div>
+
+        <div class="sign-duck" aria-hidden="true">
+          <span class="duck-body"></span>
+          <span class="duck-head"><i></i><i></i></span>
+        </div>
+
+        <div class="lantern" aria-hidden="true">
+          <span class="lantern-glow"></span>
+          <span class="lantern-post"></span>
+          <span class="lantern-box"><i></i></span>
+        </div>
+
+        <div class="cat" aria-hidden="true">
+          <svg viewBox="0 0 120 110" shape-rendering="crispEdges">
+            <path d="M20 52l6-28 18 12h30l18-12 6 28c8 8 8 24 0 32-10 12-28 18-40 18-24 0-46-16-46-38 0-8 2-12 8-12z" fill="#161224" stroke="#08060f" stroke-width="4" />
+            <path d="M34 30l8-18 10 14M84 30l-8-18-10 14" fill="#161224" stroke="#08060f" stroke-width="4" />
+            <circle cx="46" cy="58" r="5" fill="#f4d35e" />
+            <circle cx="74" cy="58" r="5" fill="#f4d35e" />
+            <circle cx="46" cy="58" r="2" fill="#111" />
+            <circle cx="74" cy="58" r="2" fill="#111" />
+            <path d="M56 72l4 4 4-4" fill="#d98f55" />
+            <path d="M100 82c16 4 18 18 6 22" fill="none" stroke="#161224" stroke-width="7" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div class="ghost ghost-a" aria-hidden="true"><i></i><i></i></div>
+        <div class="ghost ghost-b" aria-hidden="true"><i></i><i></i></div>
+
+        <div class="fog"></div>
+        <div class="graves" id="graves"></div>
+      </div>
+
+      <div class="scene-hud">
+        <div class="folder-chip">
+          <span class="folder-chip-icon"></span>
+          <span id="folderPath">未选择目录</span>
+          <button id="folderBtn" type="button">选择目录</button>
+        </div>
+        <div class="zoom-box">
+          <button id="zoomOut" type="button" aria-label="缩小">−</button>
+          <button id="fitBtn" type="button" aria-label="适应窗口">FIT</button>
+          <button id="zoomIn" type="button" aria-label="放大">＋</button>
+        </div>
+      </div>
+
+      <div class="whisper" id="whisper">晚风穿过墓碑。这里很安静。</div>
+
+      <aside class="details" id="details" hidden>
+        <button class="details-close" id="detailsClose" type="button" aria-label="关闭">×</button>
+        <div class="details-head">
+          <div class="details-lang" id="detailsLang">JS</div>
+          <div>
+            <h2 id="detailsName">project</h2>
+            <span class="details-status" id="detailsStatus">休眠</span>
+          </div>
+        </div>
+        <p class="details-desc" id="detailsDesc">最后一条提交</p>
+        <dl class="details-facts">
+          <div><dt>最后提交</dt><dd id="detailsLast">—</dd></div>
+          <div><dt>代码规模</dt><dd id="detailsLoc">—</dd></div>
+          <div><dt>依赖数量</dt><dd id="detailsDeps">—</dd></div>
+          <div><dt>提交 / 文件</dt><dd id="detailsCommits">—</dd></div>
+        </dl>
+        <div class="health">
+          <span>健康状态</span>
+          <strong id="detailsHealth">—</strong>
+          <p id="detailsHealthNote">—</p>
+        </div>
+        <div class="details-archive">
+          <div><span>首次提交</span><b id="detailsFirst">—</b></div>
+          <div><span>存活时间</span><b id="detailsLife">—</b></div>
+          <div><span>分支</span><b id="detailsBranch">—</b></div>
+          <div><span>仓库体积</span><b id="detailsSize">—</b></div>
+        </div>
+        <code class="details-path" id="detailsPath">—</code>
+        <div class="details-epitaph">
+          <span>墓志铭</span>
+          <p id="detailsEpitaph">“It worked on my machine.”</p>
+        </div>
+        <div class="details-actions">
+          <button id="revealBtn" class="primary" type="button">在文件夹中显示</button>
+          <button id="sealBtn" class="secondary" type="button">封存</button>
+        </div>
+        <p class="details-note">只读扫描。不会删除或修改项目。</p>
+      </aside>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-ghost" aria-hidden="true"></div>
+        <h2>这片墓地还没有墓碑</h2>
+        <p>选择一个本地目录，扫描里面的 Git 仓库。</p>
+        <button id="emptyScanBtn" class="primary" type="button">选择目录</button>
+      </div>
+
+      <div class="loading" id="loading" hidden>
+        <div class="loading-ghost" aria-hidden="true"></div>
+        <p>墓园管理员正在登记...</p>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="filters" id="filters">
+        <button class="filter active" data-status="all" type="button"><i class="dot all"></i>全部 <b id="filterAll">0</b></button>
+        <button class="filter" data-status="active" type="button"><i class="dot active"></i>活跃 <b id="filterActive">0</b></button>
+        <button class="filter" data-status="dormant" type="button"><i class="dot dormant"></i>休眠 <b id="filterDormant">0</b></button>
+        <button class="filter" data-status="missing" type="button"><i class="dot missing"></i>失联 <b id="filterMissing">0</b></button>
+        <button class="filter" data-status="abandoned" type="button"><i class="dot abandoned"></i>待安息 <b id="filterAbandoned">0</b></button>
+        <button class="filter" data-status="sealed" type="button"><i class="dot sealed"></i>封存 <b id="filterSealed">0</b></button>
+      </div>
+      <div class="bottom-actions">
+        <button id="rescanBtn" class="rescan" type="button"><span>↻</span> 重新扫描</button>
+        <button id="settingsBtn" class="gear" type="button" aria-label="选择目录">⚙</button>
+      </div>
+    </footer>
+  </div>
+
+  <dialog class="annual-dialog" id="annualDialog">
+    <div class="annual-inner">
+      <button class="details-close" id="annualClose" type="button" aria-label="关闭">×</button>
+      <span class="eyebrow">THE YEAR IN REPOSE</span>
+      <h2 id="annualTitle">年度报告</h2>
+      <p id="annualSummary">扫描后生成。</p>
+      <div class="annual-grid" id="annualGrid"></div>
+      <p class="annual-footnote">没有项目被删除。它们只是暂时不说话了。</p>
+    </div>
+  </dialog>
+
+  <script src="./game.js"></script>
+</body>
+</html>

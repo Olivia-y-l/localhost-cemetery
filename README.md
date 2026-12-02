@@ -2,58 +2,73 @@
 
 **Your projects don't die. They just stop getting commits.**
 
-Scan a local directory, find every Git repository, and turn the abandoned ones into a shareable graveyard report. It is read-only: no deletion, no file contents uploaded, no network.
+A pixel-art night cemetery for your local Git repositories. Open a folder and every project becomes a tombstone you can walk up to, click, and inspect. The same scanner also ships as a zero-dependency Node CLI that writes a shareable HTML report.
 
-![Localhost Cemetery demo](docs/demo.png)
+<img src="docs/desktop.png" width="1100" alt="The Localhost Cemetery desktop app" />
 
-## What it does
+<sub>Screenshot uses sample data.</sub>
 
-- Finds Git repositories up to a configurable depth.
-- Reads the first/last commit, commit count, branch, dirty files and remote.
-- Detects the dominant language and manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, …).
-- Classifies each project:
+## The desktop cemetery
 
-| Status | Meaning |
-| --- | --- |
-| 活跃 · active | committed in the last 30 days |
-| 休眠 · dormant | 30–180 days |
-| 失联 · missing | 180–365 days |
-| 入土 · abandoned | over a year without a commit |
-| 未出生 · unborn | repository exists but has no first commit |
+This is a real interactive scene, not a dashboard with a background image:
 
-- Groups likely duplicates such as `my-app`, `my-app-final`, `my-app-final-2`, `my-app copy`.
-- Generates a self-contained interactive HTML report (filters, search, sorting) and a JSON file.
-- Prints a terminal summary.
+- Every repository is a tombstone in a pannable, zoomable world, laid out along a central path.
+- Active, dormant, missing, abandoned, unborn and manually sealed projects get different stone colours, decorations and status lights.
+- Click a tombstone for its last commit, code size, dependency count, commit/file totals, health, lifespan, branch, repository size and an epitaph.
+- Filter by status from the bottom bar; top stats and filter counts update live.
+- Drag the world to pan, scroll or use `+ / −` to zoom, press `FIT` (or `0` / `F`) to fit everything.
+- Rescan the folder without restarting. Choose another folder at any time.
+- Seal a project yourself. The seal is stored locally and survives restarts; nothing is deleted.
+- A ghost, a cat, a duck sign and a flickering lantern keep the place company, with occasional whispers and events.
+- A year-in-review dialog sums up new graves, commits, lines of code, oldest project and dominant language.
 
-## Install
+### Run the desktop app
 
 ```bash
 git clone https://github.com/Olivia-y-l/localhost-cemetery.git
-cd localhost-cemetery
-npm link
+cd localhost-cemetery/desktop
+npm install
+npm start
 ```
 
-Node 18+. No runtime dependencies.
+Or, after the first install, from the repository root:
 
-Or run directly:
+```bash
+npm run desktop
+```
+
+Open a specific directory without using the folder picker:
+
+```bash
+cd desktop
+npm start -- --root "D:\projects"
+```
+
+The last scanned folder is remembered between launches. Node 18+ is required for the CLI; Electron brings its own runtime.
+
+## CLI and HTML report
+
+The desktop app and the CLI share the same scanner. The CLI has no runtime dependencies.
+
+```bash
+npm link
+cemetery ~/dev
+```
+
+Without installing:
 
 ```bash
 node bin/cemetery.js --help
 ```
 
-## Usage
-
 ```bash
 # scan the current directory
 cemetery
 
-# scan a chosen root
-cemetery ~/dev
-
 # deeper scan
 cemetery ~/code --depth 3
 
-# only projects that have been quiet for 180+ days
+# only projects quiet for 180+ days
 cemetery ~/dev --min-age 180
 
 # write a custom report and open it
@@ -63,6 +78,8 @@ cemetery ~/dev --out docs/graveyard.html --open
 cemetery ~/dev --json graveyard.json
 cemetery ~/dev --json - --no-html
 ```
+
+<img src="docs/report.png" width="720" alt="The self-contained HTML cemetery report" />
 
 ### Options
 
@@ -80,26 +97,35 @@ cemetery ~/dev --json - --no-html
 | `--no-color` | auto | disable ANSI |
 | `--quiet` | off | hide progress and terminal list |
 
-## The report
+The generated report is fully self-contained: inline CSS, inline JavaScript, no external fonts or CDNs. It includes status filters with live counts, search, sorting, tombstone cards, duplicate tags and a year summary.
 
-The generated HTML is fully self-contained: inline CSS, inline JavaScript, no external fonts or CDNs. It includes:
+## What it finds
 
-- status filters with live counts;
-- search across name, path and language;
-- sorting by age, commits or name;
-- tombstone cards with last commit, lifespan, language, file count, size, dirty state and duplicate tags;
-- a year summary and aggregate statistics.
+- Git repositories up to a configurable depth.
+- First and last commit, commit count, branch, dirty files, remote and last commit subject.
+- Dominant language and manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, …).
+- Local source line count and dependency count across common ecosystems.
+- Likely duplicates such as `my-app`, `my-app-final`, `my-app-final-2`, `my-app copy`.
 
-The status is calculated from **the last commit date**, not from the folder's modified time. A repository you touched yesterday but haven't committed to for a year is still abandoned.
+| Status | Meaning |
+| --- | --- |
+| 活跃 · active | committed in the last 30 days |
+| 休眠 · dormant | 30–180 days |
+| 失联 · missing | 180–365 days |
+| 入土 · abandoned | over a year without a commit |
+| 未出生 · unborn | repository exists but has no first commit |
+| 封存 · sealed | manually muted in the desktop app |
+
+Status is calculated from **the last commit date**, not the folder's modified time. A repository you touched yesterday but haven't committed to for a year is still abandoned.
 
 ## Safety and privacy
 
-- Only scans the directory you pass.
+- Only scans the directory you choose.
 - Skips `.git`, `node_modules`, `vendor`, virtualenvs, build output and hidden directories.
-- Reads Git metadata, file names/extensions and package.json metadata; **does not read source file contents**.
+- Reads Git metadata, file names/extensions, package metadata and, **locally**, source files to count lines of code and dependencies. Nothing is uploaded.
 - Never deletes, renames or modifies a project.
-- Makes no network requests.
-- HTML and JSON are written where you ask.
+- Makes no network requests. The desktop renderer runs with a Content-Security-Policy and Electron sandbox; external windows and navigation are blocked.
+- HTML and JSON are written only where you ask.
 
 The duplicate detection is intentionally conservative and name-based. It is a hint, not proof that two projects are the same.
 
@@ -109,22 +135,35 @@ The duplicate detection is intentionally conservative and name-based. It is a hi
 npm test
 ```
 
-15 tests cover repository discovery and depth limits, status thresholds, duplicate normalization, real Git inspection (including unborn repos), aggregation, HTML escaping and the end-to-end CLI.
+17 tests cover repository discovery and depth limits, status thresholds, duplicate normalization, real Git inspection (including unborn repositories), local line/dependency counting, aggregation, HTML escaping, the end-to-end CLI and the desktop shell assets.
 
 ```text
-bin/cemetery.js     CLI
-src/discover.js     repository discovery and skip rules
-src/inspect.js      Git + language + manifest inspection
-src/classify.js     status, duplicates, aggregate stats
-src/report.js       self-contained HTML report
-src/terminal.js     terminal summary
+bin/cemetery.js       CLI
+src/discover.js       repository discovery and skip rules
+src/inspect.js        Git + language + manifest + local code metrics
+src/classify.js       status, duplicates, aggregate stats
+src/report.js         self-contained HTML report
+src/terminal.js       terminal summary
+desktop/main.cjs      Electron main process, folder picker, scan IPC, seals
+desktop/preload.cjs   narrow contextBridge API
+desktop/app/          pixel cemetery scene, interactions and annual report
 ```
+
+The desktop renderer never gets filesystem access. It asks the main process to scan and receives JSON through a small IPC bridge.
 
 ## Design notes
 
-- The report is designed like a quiet, mossy cemetery rather than a SaaS dashboard: serif headings, bone text, tombstone cards, no confetti.
-- Cards are intentionally compact; the interesting data is the date range, last commit subject and lifespan.
-- Everything is local and deterministic; no account, no telemetry, no GitHub API.
+- The desktop scene is built from DOM tombstones over a pannable/zoomable world, with CSS/SVG props rather than a static background image.
+- The night palette, stepped edges, mossy grass and pixel props are deliberate: a cemetery, not a SaaS dashboard.
+- Status drives colour, glow, cracks, flowers and the health copy. The same project can move between states as commits age.
+- Everything is local and deterministic: no account, no telemetry, no GitHub API.
+
+## Roadmap
+
+- A packaged Windows/macOS installer.
+- Multiple cemetery areas for very large project roots.
+- Project-specific tombstone shapes and decorations.
+- Optional import of archived project histories.
 
 ## License
 

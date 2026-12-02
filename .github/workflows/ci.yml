@@ -18,3 +18,4 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - run: npm test
       - run: node --check bin/cemetery.js && node --check src/cli.js
+      - run: node --check desktop/app/game.js && node --check desktop/main.cjs && node --check desktop/preload.cjs

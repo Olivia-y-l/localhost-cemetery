@@ -57,3 +57,21 @@ test('handles an unborn repository', (t) => {
   assert.equal(project.lastCommitAt, null);
   assert.equal(project.branch, 'unborn');
 });
+
+test('counts source lines and dependencies locally', (t) => {
+  const dir = temp(t);
+  const projectDir = join(dir, 'metrics');
+  mkdirSync(join(projectDir, 'src'), { recursive: true });
+  writeFileSync(join(projectDir, 'src', 'a.js'), 'const a = 1;\nconst b = 2;\n');
+  writeFileSync(join(projectDir, 'src', 'b.py'), 'print(1)\n');
+  writeFileSync(
+    join(projectDir, 'package.json'),
+    JSON.stringify({ dependencies: { alpha: '1', beta: '2' }, devDependencies: { gamma: '3' } }),
+  );
+  writeFileSync(join(projectDir, 'requirements.txt'), '# runtime\nrequests==2.0\nrich>=13\n-r other.txt\n');
+  writeFileSync(join(projectDir, 'Cargo.toml'), '[dependencies]\nserde = "1"\n');
+  const project = inspectRepo(projectDir);
+  assert.equal(project.loc, 5);
+  assert.equal(project.locEstimated, false);
+  assert.equal(project.dependencyCount, 6);
+});

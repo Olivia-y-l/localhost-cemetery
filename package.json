@@ -1,7 +1,7 @@
 {
   "name": "localhost-cemetery",
-  "version": "0.1.0",
-  "description": "Scan your local projects and turn the abandoned ones into a shareable graveyard report. Read-only; never deletes.",
+  "version": "0.2.0",
+  "description": "A pixel-art graveyard for your local Git projects, plus a zero-dependency CLI report. Read-only; never deletes.",
   "type": "module",
   "bin": {
     "cemetery": "bin/cemetery.js"
@@ -15,7 +15,9 @@
   ],
   "scripts": {
     "test": "node --test",
-    "start": "node bin/cemetery.js"
+    "start": "node bin/cemetery.js",
+    "desktop:install": "npm --prefix desktop install",
+    "desktop": "npm --prefix desktop start"
   },
   "engines": {
     "node": ">=18"
@@ -25,7 +27,10 @@
     "cli",
     "developers",
     "projects",
-    "visualization"
+    "visualization",
+    "electron",
+    "desktop",
+    "pixel-art"
   ],
   "license": "MIT",
   "author": {
