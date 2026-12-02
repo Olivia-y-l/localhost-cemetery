@@ -273,7 +273,7 @@ button:disabled { opacity: .45; cursor: wait; }
 .grave-extra.right { right: 0; }
 .grave-extra.flowers { width: 46px; bottom: 24px; }
 .grave-cat {
-  display: none; position: absolute; left: 50%; top: -30px; z-index: 8;
+  display: none; position: absolute; left: 50%; top: 6px; z-index: 8;
   width: 84px; height: 49px; transform: translateX(-50%) rotate(-3deg);
   filter: drop-shadow(0 4px 0 rgba(0,0,0,.26)); pointer-events: none;
 }
