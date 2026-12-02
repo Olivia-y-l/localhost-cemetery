@@ -17,7 +17,7 @@ This is a real interactive scene, not a dashboard with a background image:
 - Click a tombstone for its last commit, code size, dependency count, commit/file totals, health, lifespan, branch, repository size and an epitaph.
 - Filter by status from the bottom bar; top stats and filter counts update live.
 - Drag the world to pan, scroll or use `+ / −` to zoom, press `FIT` (or `0` / `F`) to fit everything. Zooming stops at the edge of the painted world, so no black voids appear.
-- Large project roots extend the graveyard downward instead of crushing everything into one viewport; pan down to walk the newer rows.
+- Large project roots extend the graveyard downward across additional pixel-art ground plates instead of crushing everything into one viewport; pan down to walk the newer rows.
 - Rescan the folder without restarting. Choose another folder at any time.
 - Seal a project yourself. The seal is stored locally and survives restarts; nothing is deleted.
 - Several ghosts, a cat, a duck sign and a flickering lantern keep the place company, with occasional whispers and events.
@@ -171,7 +171,7 @@ The desktop renderer never gets filesystem access. It asks the main process to s
 ## Credits
 
 - [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) by TakWolf, SIL Open Font License 1.1. The license text is bundled at `desktop/app/fonts/OFL-fusion-pixel.txt`.
-- The graveyard background and sprite sheet were supplied by the project owner and are used as the desktop scene assets.
+- The graveyard backgrounds, ground plates and sprite sheet were supplied by the project owner and are used as the desktop scene assets.
 - Language marks are used for language identification, not as official brand assets.
 
 ## License

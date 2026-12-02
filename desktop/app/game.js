@@ -33,6 +33,7 @@ const els = {
   detailsPath: $('detailsPath'),
   detailsEpitaph: $('detailsEpitaph'),
   panelCat: $('panelCat'),
+  sceneExtension: $('sceneExtension'),
   revealBtn: $('revealBtn'),
   sealBtn: $('sealBtn'),
   emptyState: $('emptyState'),
@@ -122,8 +123,8 @@ const EPITAPHS = {
   unborn: '“从明天开始。”',
 };
 
-const SLOT_X = [900, 680, 1120, 460, 1340];
-const ROW_GAP = 235;
+const SLOT_X = [880, 660, 1100, 440, 1320];
+const ROW_GAP = 220;
 const STONE_BY_LANGUAGE = {
   JavaScript: 'stone-js.png',
   TypeScript: 'stone-js.png',
@@ -339,14 +340,14 @@ function computePositions(projects) {
     const column = index % SLOT_X.length;
     const seed = hashText(project.path || project.name || String(index));
     const x = SLOT_X[column] + ROW_X_OFFSET[row % 3][column] + ((seed % 21) - 10);
-    const y = 420 + row * ROW_GAP + ROW_Y_OFFSET[row % 3][column] + (((seed >> 6) % 17) - 8);
+    const y = 430 + row * ROW_GAP + ROW_Y_OFFSET[row % 3][column] + (((seed >> 6) % 17) - 8);
     positions.push({
       x,
       y,
       row,
       tilt: (((seed >> 9) % 13) - 6) * 0.9,
     });
-    maxY = Math.max(maxY, y + 125);
+    maxY = Math.max(maxY, y + 108);
   });
   return { positions, maxY };
 }
@@ -369,7 +370,7 @@ function graveElement(project, position, index) {
   const hue = ((seed % 13) - 6) * 1.8;
   const saturation = 0.93 + ((seed >> 2) % 6) * 0.025;
   const brightness = 0.94 + ((seed >> 4) % 6) * 0.022;
-  const depthScale = position.row === 0 ? 0.94 : 1;
+  const depthScale = position.row === 0 ? 0.9 : 1;
   button.style.setProperty('--stone-scale', ((0.94 + ((seed >> 3) % 7) * 0.015) * depthScale).toFixed(3));
   button.style.setProperty(
     '--stone-filter',
@@ -428,6 +429,27 @@ function graveElement(project, position, index) {
   return button;
 }
 
+function renderSceneExtension() {
+  if (!els.sceneExtension) return;
+  const needed = Math.max(0, Math.ceil((state.worldHeight - 1069) / 1000));
+  els.world.classList.toggle('extended', needed > 0);
+  if (needed === 0) {
+    els.sceneExtension.replaceChildren();
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  for (let index = 0; index < needed; index += 1) {
+    const plate = document.createElement('img');
+    plate.className = 'extension-plate';
+    plate.src = `./assets/ground-${(index % 3) + 1}.png`;
+    plate.alt = '';
+    plate.draggable = false;
+    plate.style.top = `${index * 1000}px`;
+    fragment.append(plate);
+  }
+  els.sceneExtension.replaceChildren(fragment);
+}
+
 function renderCemetery({ fit = false } = {}) {
   const projects = uiProjects();
   const { positions, maxY } = computePositions(projects);
@@ -435,7 +457,7 @@ function renderCemetery({ fit = false } = {}) {
   state.worldHeight = Math.max(1069, maxY + 99);
   els.world.style.width = `${WORLD_WIDTH}px`;
   els.world.style.height = `${state.worldHeight}px`;
-  els.world.classList.toggle('extended', state.worldHeight > 1080);
+  renderSceneExtension();
 
   const fragment = document.createDocumentFragment();
   projects.forEach((project, index) => {
@@ -505,7 +527,7 @@ function fitView() {
   for (const position of state.positions) {
     minX = Math.min(minX, position.x - 110);
     maxX = Math.max(maxX, position.x + 110);
-    maxBottom = Math.max(maxBottom, position.y + 132);
+    maxBottom = Math.max(maxBottom, position.y + 112);
   }
 
   minX = Math.min(minX, 150);

@@ -14,6 +14,9 @@ test('desktop shell loads local assets and exposes the cemetery controls', () =>
   assert.ok(existsSync(`${appDir}game.js`));
   assert.ok(existsSync(`${appDir}assets/background.png`));
   assert.ok(existsSync(`${appDir}assets/grass-tile.png`));
+  assert.ok(existsSync(`${appDir}assets/ground-1.png`));
+  assert.ok(existsSync(`${appDir}assets/ground-2.png`));
+  assert.ok(existsSync(`${appDir}assets/ground-3.png`));
   assert.ok(existsSync(`${appDir}assets/stone-js.png`));
   assert.ok(existsSync(`${appDir}assets/prop-ghost.png`));
   assert.ok(existsSync(`${appDir}fonts/fusion-pixel-12px-proportional-zh_hans.otf.woff2`));
