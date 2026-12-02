@@ -33,6 +33,10 @@ const els = {
   detailsPath: $('detailsPath'),
   detailsEpitaph: $('detailsEpitaph'),
   panelCat: $('panelCat'),
+  focusLine: $('focusLine'),
+  focusPath: $('focusPath'),
+  focusDot: $('focusDot'),
+  focusEnd: $('focusEnd'),
   revealBtn: $('revealBtn'),
   sealBtn: $('sealBtn'),
   emptyState: $('emptyState'),
@@ -164,6 +168,7 @@ const state = {
   toastTimer: null,
   whisperTimer: null,
   eventTimer: null,
+  focusRaf: 0,
 };
 
 const formatInt = new Intl.NumberFormat('zh-CN');
@@ -320,16 +325,32 @@ function updateStats(projects = uiProjects()) {
   setText(els.annualLine, state.projects.length ? `${year} · ${newOnes} 个新坑` : '扫描后生成');
 }
 
+const ROW_X_OFFSET = [
+  [0, 18, -8, 26, -20],
+  [14, -16, 22, -6, 10],
+  [8, -20, 14, 18, -10],
+];
+const ROW_Y_OFFSET = [
+  [-6, 10, 0, 14, -12],
+  [10, -8, 12, -4, 6],
+  [16, -12, 6, -14, 12],
+];
+
 function computePositions(projects) {
   const positions = [];
   let maxY = 0;
   projects.forEach((project, index) => {
     const row = Math.floor(index / SLOT_X.length);
     const column = index % SLOT_X.length;
-    const jitter = hashText(project.path || project.name || String(index));
-    const x = SLOT_X[column] + ((jitter % 17) - 8);
-    const y = 450 + row * ROW_GAP + ((Math.floor(jitter / 17) % 13) - 6);
-    positions.push({ x, y, tilt: ((Math.floor(jitter / 31) % 9) - 4) * 0.85 });
+    const seed = hashText(project.path || project.name || String(index));
+    const x = SLOT_X[column] + ROW_X_OFFSET[row % 3][column] + ((seed % 21) - 10);
+    const y = 438 + row * ROW_GAP + ROW_Y_OFFSET[row % 3][column] + (((seed >> 6) % 17) - 8);
+    positions.push({
+      x,
+      y,
+      row,
+      tilt: (((seed >> 9) % 13) - 6) * 0.9,
+    });
     maxY = Math.max(maxY, y + 125);
   });
   return { positions, maxY };
@@ -353,7 +374,8 @@ function graveElement(project, position, index) {
   const hue = ((seed % 13) - 6) * 1.8;
   const saturation = 0.93 + ((seed >> 2) % 6) * 0.025;
   const brightness = 0.94 + ((seed >> 4) % 6) * 0.022;
-  button.style.setProperty('--stone-scale', (0.94 + ((seed >> 3) % 7) * 0.015).toFixed(3));
+  const depthScale = position.row === 0 ? 0.94 : 1;
+  button.style.setProperty('--stone-scale', ((0.94 + ((seed >> 3) % 7) * 0.015) * depthScale).toFixed(3));
   button.style.setProperty(
     '--stone-filter',
     `hue-rotate(${hue.toFixed(1)}deg) saturate(${saturation.toFixed(2)}) brightness(${brightness.toFixed(2)})`,
@@ -434,6 +456,7 @@ function renderCemetery({ fit = false } = {}) {
   } else {
     state.selected = null;
     els.details.hidden = true;
+    if (els.focusLine) els.focusLine.classList.remove('show');
   }
 
   if (projects.length === 0) {
@@ -469,8 +492,13 @@ function visibleRightReserve() {
 function fitView() {
   const viewportWidth = els.viewport.clientWidth;
   const viewportHeight = els.viewport.clientHeight;
-  if (!viewportWidth || !viewportHeight || !state.positions.length) {
-    state.camera = { x: 0, y: 24, scale: 0.7 };
+  if (!viewportWidth || !viewportHeight) {
+    state.camera = { x: 0, y: 0, scale: 0.7 };
+    applyCamera();
+    return;
+  }
+  if (!state.positions.length) {
+    state.camera = { x: 0, y: 0, scale: coverScale() };
     applyCamera();
     return;
   }
@@ -491,29 +519,81 @@ function fitView() {
   const contentWidth = maxX - minX;
   const scaleW = availWidth / contentWidth;
   const scaleH = availHeight / (maxBottom + 10);
+  const minScale = Math.max(0.34, coverScale());
   let scale = Math.min(scaleW, scaleH, 0.8);
-  scale = Math.max(scale, 0.34);
-  const left = 26 + Math.max(0, (availWidth - contentWidth * scale) / 2);
+  scale = Math.max(scale, minScale);
+  const left = 26 + (availWidth - contentWidth * scale) / 2;
   state.camera.scale = scale;
   state.camera.x = left - minX * scale;
-  state.camera.y = 24;
+  state.camera.y = 0;
   state.autoFit = true;
+  clampCamera();
   applyCamera();
 }
 
 function applyCamera() {
   const { x, y, scale } = state.camera;
   els.world.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+  scheduleFocusLine();
+}
+
+function scheduleFocusLine() {
+  if (!els.focusLine) return;
+  cancelAnimationFrame(state.focusRaf);
+  state.focusRaf = requestAnimationFrame(updateFocusLine);
+}
+
+function updateFocusLine() {
+  if (!els.focusLine) return;
+  const grave = els.graves.querySelector('.grave.selected');
+  if (!grave || els.details.hidden) {
+    els.focusLine.classList.remove('show');
+    return;
+  }
+  const project = uiProjects().find((item) => item.path === state.selected);
+  if (!project) {
+    els.focusLine.classList.remove('show');
+    return;
+  }
+  const viewportRect = els.viewport.getBoundingClientRect();
+  const graveRect = grave.getBoundingClientRect();
+  const panelRect = els.details.getBoundingClientRect();
+  const startX = graveRect.left + graveRect.width / 2 - viewportRect.left;
+  const startY = graveRect.top + graveRect.height * 0.68 - viewportRect.top;
+  const endX = panelRect.left - viewportRect.left - 2;
+  const endY = Math.min(
+    panelRect.bottom - viewportRect.top - 150,
+    Math.max(panelRect.top - viewportRect.top + 96, startY),
+  );
+  const bend = Math.max(40, Math.abs(endX - startX) * 0.32);
+  const d = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${(startX + bend).toFixed(1)} ${startY.toFixed(1)}, ${(endX - bend).toFixed(1)} ${endY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+  els.focusPath.setAttribute('d', d);
+  els.focusPath.style.setProperty('--focus-color', project.uiMeta.color);
+  els.focusDot.setAttribute('cx', startX.toFixed(1));
+  els.focusDot.setAttribute('cy', startY.toFixed(1));
+  els.focusDot.style.setProperty('--focus-color', project.uiMeta.color);
+  els.focusEnd.setAttribute('cx', endX.toFixed(1));
+  els.focusEnd.setAttribute('cy', endY.toFixed(1));
+  els.focusLine.style.setProperty('--focus-color', project.uiMeta.color);
+  els.focusLine.classList.add('show');
+}
+
+function coverScale() {
+  const viewWidth = els.viewport.clientWidth;
+  const viewHeight = els.viewport.clientHeight;
+  if (!viewWidth || !viewHeight) return 0.34;
+  return Math.max(viewWidth / WORLD_WIDTH, viewHeight / state.worldHeight);
 }
 
 function clampCamera() {
+  const minimum = coverScale();
+  if (state.camera.scale < minimum) state.camera.scale = minimum;
   const width = WORLD_WIDTH * state.camera.scale;
   const height = state.worldHeight * state.camera.scale;
   const viewWidth = els.viewport.clientWidth;
   const viewHeight = els.viewport.clientHeight;
-  const visible = 110;
-  state.camera.x = Math.min(viewWidth - visible, Math.max(visible - width, state.camera.x));
-  state.camera.y = Math.min(viewHeight - visible, Math.max(visible - height, state.camera.y));
+  state.camera.x = Math.min(0, Math.max(viewWidth - width, state.camera.x));
+  state.camera.y = Math.min(0, Math.max(viewHeight - height, state.camera.y));
 }
 
 function zoomAt(clientX, clientY, factor, markManual = true) {
@@ -521,7 +601,8 @@ function zoomAt(clientX, clientY, factor, markManual = true) {
   const rect = els.viewport.getBoundingClientRect();
   const px = clientX - rect.left;
   const py = clientY - rect.top;
-  const next = Math.min(1.3, Math.max(0.34, state.camera.scale * factor));
+  const minScale = Math.max(0.34, coverScale());
+  const next = Math.min(1.3, Math.max(minScale, state.camera.scale * factor));
   if (Math.abs(next - state.camera.scale) < 0.0001) return;
   const worldX = (px - state.camera.x) / state.camera.scale;
   const worldY = (py - state.camera.y) / state.camera.scale;
@@ -544,6 +625,7 @@ function selectProject(project, { whisper = true } = {}) {
   updateDetails(project);
   els.details.hidden = false;
   if (changed) els.details.scrollTop = 0;
+  scheduleFocusLine();
   if (whisper) {
     showWhisper(`${project.name}：${project.subject || '最后一条提交已被风吹散。'}`, 4200);
   }
@@ -552,6 +634,8 @@ function selectProject(project, { whisper = true } = {}) {
 function closeDetails() {
   state.selected = null;
   els.details.hidden = true;
+  if (els.focusLine) els.focusLine.classList.remove('show');
+  cancelAnimationFrame(state.focusRaf);
   for (const grave of els.graves.querySelectorAll('.grave.selected')) {
     grave.classList.remove('selected');
   }
@@ -620,6 +704,7 @@ async function scanRoot(root) {
   els.emptyState.hidden = true;
   els.details.hidden = true;
   state.selected = null;
+  if (els.focusLine) els.focusLine.classList.remove('show');
   try {
     const data = await window.cemetery.scan(root);
     applyScanData(data);
