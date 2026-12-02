@@ -16,10 +16,11 @@ This is a real interactive scene, not a dashboard with a background image:
 - Active, dormant, missing, abandoned, unborn and manually sealed projects get different stone colours, decorations and status lights.
 - Click a tombstone for its last commit, code size, dependency count, commit/file totals, health, lifespan, branch, repository size and an epitaph.
 - Filter by status from the bottom bar; top stats and filter counts update live.
-- Drag the world to pan, scroll or use `+ / −` to zoom, press `FIT` (or `0` / `F`) to fit everything.
+- Drag the world to pan, scroll or use `+ / −` to zoom, press `FIT` (or `0` / `F`) to fit everything. Zooming stops at the edge of the painted world, so no black voids appear.
+- Large project roots extend the graveyard downward instead of crushing everything into one viewport; pan down to walk the newer rows.
 - Rescan the folder without restarting. Choose another folder at any time.
 - Seal a project yourself. The seal is stored locally and survives restarts; nothing is deleted.
-- A ghost, a cat, a duck sign and a flickering lantern keep the place company, with occasional whispers and events.
+- Several ghosts, a cat, a duck sign and a flickering lantern keep the place company, with occasional whispers and events.
 - A year-in-review dialog sums up new graves, commits, lines of code, oldest project and dominant language.
 
 ### Run the desktop app

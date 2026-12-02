@@ -122,7 +122,7 @@ const EPITAPHS = {
   unborn: '“从明天开始。”',
 };
 
-const SLOT_X = [950, 700, 1200, 450, 1450];
+const SLOT_X = [900, 680, 1120, 460, 1340];
 const ROW_GAP = 235;
 const STONE_BY_LANGUAGE = {
   JavaScript: 'stone-js.png',
@@ -339,7 +339,7 @@ function computePositions(projects) {
     const column = index % SLOT_X.length;
     const seed = hashText(project.path || project.name || String(index));
     const x = SLOT_X[column] + ROW_X_OFFSET[row % 3][column] + ((seed % 21) - 10);
-    const y = 438 + row * ROW_GAP + ROW_Y_OFFSET[row % 3][column] + (((seed >> 6) % 17) - 8);
+    const y = 420 + row * ROW_GAP + ROW_Y_OFFSET[row % 3][column] + (((seed >> 6) % 17) - 8);
     positions.push({
       x,
       y,
@@ -435,6 +435,7 @@ function renderCemetery({ fit = false } = {}) {
   state.worldHeight = Math.max(1069, maxY + 99);
   els.world.style.width = `${WORLD_WIDTH}px`;
   els.world.style.height = `${state.worldHeight}px`;
+  els.world.classList.toggle('extended', state.worldHeight > 1080);
 
   const fragment = document.createDocumentFragment();
   projects.forEach((project, index) => {
