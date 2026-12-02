@@ -137,7 +137,9 @@ button:disabled { opacity: .45; cursor: wait; }
 .graves { position: absolute; inset: 0; z-index: 3; }
 .grave {
   --accent: #8b8aa8;
-  position: absolute; width: 210px; height: 260px;
+  --stone-scale: 1;
+  --stone-filter: none;
+  position: absolute; width: 190px; height: 245px;
   padding: 0; border: 0; background: none; color: var(--ink);
   cursor: pointer;
   transform: translate(-50%, -50%) rotate(var(--tilt, 0deg));
@@ -164,22 +166,22 @@ button:disabled { opacity: .45; cursor: wait; }
 .grave[data-status="active"]::after { opacity: 1; }
 .grave[data-status="sealed"]::after { opacity: .85; background: radial-gradient(ellipse at 50% 55%, rgba(167,139,250,.34), transparent 70%); }
 .stone-art {
-  position: absolute; left: 50%; bottom: 26px; z-index: 2;
-  width: 210px; height: auto; transform: translateX(-50%);
+  position: absolute; left: 50%; bottom: 24px; z-index: 2;
+  width: 190px; height: auto; transform: translateX(-50%) scale(var(--stone-scale));
   image-rendering: pixelated; pointer-events: none; user-select: none;
-  filter: drop-shadow(0 7px 0 rgba(4,2,12,.35));
+  filter: var(--stone-filter) drop-shadow(0 7px 0 rgba(4,2,12,.35));
 }
-.grave[data-status="active"] .stone-art { filter: drop-shadow(0 0 7px rgba(111,224,160,.52)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
-.grave[data-status="sealed"] .stone-art { filter: drop-shadow(0 0 8px rgba(167,139,250,.48)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
+.grave[data-status="active"] .stone-art { filter: var(--stone-filter) drop-shadow(0 0 7px rgba(111,224,160,.52)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
+.grave[data-status="sealed"] .stone-art { filter: var(--stone-filter) drop-shadow(0 0 8px rgba(167,139,250,.48)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
 .grave-name {
-  position: absolute; left: 50%; bottom: 64px; z-index: 4;
+  position: absolute; left: 50%; bottom: 56px; z-index: 4;
   width: 170px; transform: translateX(-50%);
   padding: 1px 4px 2px;
-  background: linear-gradient(180deg, rgba(25,15,51,.22), rgba(25,15,51,.52));
+  background: linear-gradient(180deg, rgba(25,15,51,.05), rgba(22,13,46,.72) 55%);
   color: #fff8ea; font-size: 19px; font-weight: 400; line-height: 1.08;
   text-align: center; overflow: hidden; text-overflow: ellipsis;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
-  text-shadow: 0 2px 0 rgba(13,8,30,.9), 0 0 4px rgba(13,8,30,.8), 0 -1px 0 rgba(255,255,255,.15);
+  text-shadow: 0 2px 0 rgba(13,8,30,.95), 0 0 4px rgba(13,8,30,.9), 0 -1px 0 rgba(255,255,255,.15);
 }
 .status-pill {
   position: absolute; left: 50%; bottom: 0; z-index: 6;
@@ -195,10 +197,44 @@ button:disabled { opacity: .45; cursor: wait; }
   z-index: 7;
 }
 .grave.selected::after { opacity: 1; background: radial-gradient(ellipse at 50% 55%, rgba(255,209,104,.46), rgba(255,196,74,.12) 55%, transparent 72%); }
-.grave.selected .stone-art { filter: drop-shadow(0 0 10px rgba(255,224,140,.9)) drop-shadow(0 0 20px rgba(255,190,66,.55)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
+.grave.selected .stone-art { filter: var(--stone-filter) drop-shadow(0 0 10px rgba(255,224,140,.9)) drop-shadow(0 0 20px rgba(255,190,66,.55)) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
+.grave.worn .stone-art {
+  clip-path: polygon(0 0, 92% 0, 95% 3%, 99% 0, 100% 8%, 97% 13%, 100% 18%, 100% 94%, 92% 100%, 0 100%);
+}
+.grave.lean .stone-art { transform: translateX(-50%) scale(var(--stone-scale)) rotate(-1.8deg); }
+.grave.mossy .stone-art { filter: var(--stone-filter) hue-rotate(18deg) saturate(1.08) brightness(.95) drop-shadow(0 7px 0 rgba(4,2,12,.35)); }
+.grave.alt-cross .stone-art { width: 132px; }
+.grave.alt-small .stone-art { width: 116px; }
+.grave.alt-cross .grave-name { width: 126px; }
+.grave.alt-small .grave-name { width: 108px; }
+.lang-badge {
+  position: absolute; left: 50%; top: 48px; z-index: 4;
+  width: 42px; height: 42px; padding: 3px; transform: translateX(-50%);
+  display: grid; place-items: center; border: 2px solid rgba(255,255,255,.16); border-radius: 10px;
+  background: rgba(25,15,52,.72); box-shadow: 0 3px 0 rgba(4,2,12,.3);
+  pointer-events: none;
+}
+.lang-badge svg { display: block; width: 100%; height: 100%; }
+.grave-crack {
+  position: absolute; left: 31%; top: 36%; z-index: 3; width: 74px; height: 92px;
+  pointer-events: none; opacity: .42;
+  background:
+    linear-gradient(108deg, transparent 47%, #17112e 48% 50%, transparent 51%) 0 0 / 70px 56px no-repeat,
+    linear-gradient(72deg, transparent 56%, #17112e 57% 59%, transparent 60%) 18px 20px / 58px 62px no-repeat,
+    linear-gradient(98deg, transparent 48%, #17112e 49% 51%, transparent 52%) 34px 4px / 34px 46px no-repeat;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 20% 78%);
+}
+.grave-extra {
+  position: absolute; z-index: 3; bottom: 22px; width: 106px; height: auto;
+  image-rendering: pixelated; pointer-events: none;
+  filter: drop-shadow(0 3px 0 rgba(4,2,12,.28));
+}
+.grave-extra.left { left: 2px; }
+.grave-extra.right { right: 0; }
+.grave-extra.flowers { width: 52px; bottom: 28px; }
 .grave-cat {
-  display: none; position: absolute; left: 50%; top: -36px; z-index: 8;
-  width: 102px; height: 59px; transform: translateX(-50%) rotate(-3deg);
+  display: none; position: absolute; left: 50%; top: -30px; z-index: 8;
+  width: 96px; height: 56px; transform: translateX(-50%) rotate(-3deg);
   filter: drop-shadow(0 4px 0 rgba(0,0,0,.26)); pointer-events: none;
 }
 .grave-cat svg { display: block; width: 100%; height: 100%; }

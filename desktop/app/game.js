@@ -123,7 +123,7 @@ const EPITAPHS = {
 };
 
 const SLOT_X = [950, 700, 1200, 450, 1450];
-const ROW_GAP = 240;
+const ROW_GAP = 235;
 const STONE_BY_LANGUAGE = {
   JavaScript: 'stone-js.png',
   TypeScript: 'stone-js.png',
@@ -328,9 +328,9 @@ function computePositions(projects) {
     const column = index % SLOT_X.length;
     const jitter = hashText(project.path || project.name || String(index));
     const x = SLOT_X[column] + ((jitter % 17) - 8);
-    const y = 600 + row * ROW_GAP + ((Math.floor(jitter / 17) % 13) - 6);
+    const y = 450 + row * ROW_GAP + ((Math.floor(jitter / 17) % 13) - 6);
     positions.push({ x, y, tilt: ((Math.floor(jitter / 31) % 9) - 4) * 0.85 });
-    maxY = Math.max(maxY, y + 130);
+    maxY = Math.max(maxY, y + 125);
   });
   return { positions, maxY };
 }
@@ -349,14 +349,31 @@ function graveElement(project, position, index) {
   button.style.left = `${position.x}px`;
   button.style.top = `${position.y}px`;
   button.style.setProperty('--tilt', `${position.tilt.toFixed(2)}deg`);
+  const seed = hashText(project.path || project.name || String(index));
+  const hue = ((seed % 13) - 6) * 1.8;
+  const saturation = 0.93 + ((seed >> 2) % 6) * 0.025;
+  const brightness = 0.94 + ((seed >> 4) % 6) * 0.022;
+  button.style.setProperty('--stone-scale', (0.94 + ((seed >> 3) % 7) * 0.015).toFixed(3));
+  button.style.setProperty(
+    '--stone-filter',
+    `hue-rotate(${hue.toFixed(1)}deg) saturate(${saturation.toFixed(2)}) brightness(${brightness.toFixed(2)})`,
+  );
+  const styleVariant = seed % 7;
+  if (styleVariant === 0) button.classList.add('worn');
+  else if (styleVariant === 1) button.classList.add('lean');
+  else if (styleVariant === 2) button.classList.add('mossy');
   button.setAttribute('aria-label', `${project.name}，${meta.label}，${daysAgoText(project.ageDays)}`);
   button.title = `${project.name}\n${project.path}`;
   if (!matchesFilter(project)) button.classList.add('filtered');
   if (state.selected === project.path) button.classList.add('selected');
 
+  const altType = index % 5 === 1 ? 'alt-grave-small' : index % 5 === 3 ? 'alt-grave-cross' : null;
+  if (altType) button.classList.add(altType === 'alt-grave-small' ? 'alt-small' : 'alt-cross');
   const stone = document.createElement('img');
   stone.className = 'stone-art';
-  stone.src = `./assets/${STONE_BY_LANGUAGE[project.language] || 'stone-cross.png'}`;
+  stone.src = altType
+    ? `./assets/${altType}.png`
+    : `./assets/${STONE_BY_LANGUAGE[project.language] || 'stone-cross.png'}`;
   stone.alt = '';
   stone.draggable = false;
   const name = element('span', 'grave-name', project.name);
@@ -364,6 +381,32 @@ function graveElement(project, position, index) {
   const cat = element('span', 'grave-cat');
   cat.innerHTML = SLEEPING_CAT;
   button.append(stone, name, pill, cat);
+  if (altType) {
+    const badge = element('span', 'lang-badge');
+    badge.innerHTML = languageIcon(project.language);
+    badge.title = project.language || 'Unknown';
+    button.append(badge);
+  }
+  if (styleVariant === 0) {
+    const crack = element('span', 'grave-crack');
+    button.append(crack);
+  }
+  const decoration = seed % 6;
+  if (decoration === 0 || decoration === 1 || decoration === 2) {
+    const extra = document.createElement('img');
+    extra.className = `grave-extra ${decoration === 1 ? 'left' : 'right'}${decoration === 2 ? ' flowers' : ''}`;
+    extra.src = decoration === 2 ? './assets/prop-flowers.png' : './assets/prop-flower-bed.png';
+    extra.alt = '';
+    extra.draggable = false;
+    button.append(extra);
+  } else if (decoration === 3) {
+    const extra = document.createElement('img');
+    extra.className = 'grave-extra left';
+    extra.src = './assets/prop-rock-a.png';
+    extra.alt = '';
+    extra.draggable = false;
+    button.append(extra);
+  }
   return button;
 }
 
@@ -448,8 +491,8 @@ function fitView() {
   const contentWidth = maxX - minX;
   const scaleW = availWidth / contentWidth;
   const scaleH = availHeight / (maxBottom + 10);
-  let scale = Math.min(scaleW, scaleH, 0.98);
-  scale = Math.max(scale, 0.36);
+  let scale = Math.min(scaleW, scaleH, 0.8);
+  scale = Math.max(scale, 0.34);
   const left = 26 + Math.max(0, (availWidth - contentWidth * scale) / 2);
   state.camera.scale = scale;
   state.camera.x = left - minX * scale;
