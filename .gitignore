@@ -9,3 +9,5 @@ graveyard.json
 .tmp-electron-profile/
 desktop/preview*.png
 desktop/electron-preview.png
+
+desktop/dist/

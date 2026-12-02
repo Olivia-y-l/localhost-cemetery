@@ -53,6 +53,23 @@ npm start -- --root "D:\projects"
 
 The last scanned folder is remembered between launches. Node 18+ is required for the CLI; Electron brings its own runtime.
 
+### Build a Windows installer
+
+```bash
+cd desktop
+npm install
+npm run dist
+```
+
+This produces an unsigned NSIS installer and a portable executable in `desktop/dist/`:
+
+```text
+Localhost Cemetery Setup 0.9.1.exe
+Localhost Cemetery 0.9.1.exe
+```
+
+The portable build needs no installation. The installer supports choosing the install directory and desktop/start-menu shortcuts. Windows SmartScreen may warn because the build is unsigned.
+
 ## CLI and HTML report
 
 The desktop app and the CLI share the same scanner. The CLI has no runtime dependencies.

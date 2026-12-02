@@ -1,6 +1,6 @@
 {
   "name": "localhost-cemetery",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "A pixel-art graveyard for your local Git projects, plus a zero-dependency CLI report. Read-only; never deletes.",
   "type": "module",
   "bin": {

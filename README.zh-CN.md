@@ -53,6 +53,23 @@ npm start -- --root "D:\projects"
 
 上次扫描的目录会被记住。CLI 需要 Node 18+；Electron 自带运行时。
 
+### 构建 Windows 安装包
+
+```bash
+cd desktop
+npm install
+npm run dist
+```
+
+会在 `desktop/dist/` 生成未签名的 NSIS 安装器和免安装便携版：
+
+```text
+Localhost Cemetery Setup 0.9.1.exe
+Localhost Cemetery 0.9.1.exe
+```
+
+便携版双击即可运行；安装器可以选择安装目录，并创建桌面和开始菜单快捷方式。因为没有代码签名，Windows SmartScreen 可能提示未知发布者。
+
 ## CLI 与 HTML 报告
 
 桌面版和 CLI 共用同一套扫描器。CLI 没有运行时依赖。

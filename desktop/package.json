@@ -1,16 +1,74 @@
 {
   "name": "localhost-cemetery-desktop",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "A pixel-art night cemetery for your local Git projects",
   "author": "Olivia-y-l",
   "license": "MIT",
   "main": "main.cjs",
-  "type": "commonjs",
+  "type": "module",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable --x64"
   },
   "devDependencies": {
-    "electron": "^45.5.0"
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.olivia.localhost-cemetery",
+    "productName": "Localhost Cemetery",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "asar": false,
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "diagnostics.cjs",
+      "app/**/*",
+      "bin/**/*",
+      "src/**/*",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "main.cjs"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Localhost Cemetery"
+    },
+    "extraResources": [
+      {
+        "from": "../bin",
+        "to": "app/bin"
+      },
+      {
+        "from": "../src",
+        "to": "app/src"
+      }
+    ]
   }
 }

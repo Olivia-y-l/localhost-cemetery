@@ -4,7 +4,7 @@ const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs'
 const path = require('node:path');
 const { diagnoseProject } = require('./diagnostics.cjs');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = app.isPackaged ? __dirname : path.resolve(__dirname, '..');
 const CLI = path.join(ROOT, 'bin', 'cemetery.js');
 const STATE_FILE = path.join(app.getPath('userData'), 'state.json');
 
