@@ -19,6 +19,12 @@ This is a real interactive scene, not a dashboard with a background image:
 - Drag the world to pan, scroll or use `+ / −` to zoom, press `FIT` (or `0` / `F`) to fit everything. Zooming stops at the edge of the painted world, so no black voids appear.
 - Large project roots extend the graveyard downward across additional pixel-art ground plates instead of crushing everything into one viewport; pan down to walk the newer rows.
 - Rescan the folder without restarting. Choose another folder at any time.
+- Search projects by name, path, language, tag or note; mark favourites and filter down to them.
+- Add personal tags and notes to any project; both persist locally.
+- Add multiple scan roots and remove them from the scan-roots dialog.
+- The details drawer has profile, 12-month activity/timeline and tags/notes tabs.
+- Duplicate detection combines normalised names, matching remotes and shared root commits, and only labels projects.
+- A read-only revival diagnostic checks Git state, dependency folders, entry files and README start commands. It never installs or runs anything.
 - Seal a project yourself. The seal is stored locally and survives restarts; nothing is deleted.
 - Several ghosts, a cat, a duck sign and a flickering lantern keep the place company, with occasional whispers and events.
 - A year-in-review dialog sums up new graves, commits, lines of code, oldest project and dominant language.
@@ -136,7 +142,7 @@ The duplicate detection is intentionally conservative and name-based. It is a hi
 npm test
 ```
 
-17 tests cover repository discovery and depth limits, status thresholds, duplicate normalization, real Git inspection (including unborn repositories), local line/dependency counting, aggregation, HTML escaping, the end-to-end CLI and the desktop shell assets.
+18 tests cover repository discovery and depth limits, status thresholds, duplicate normalization, real Git inspection (including unborn repositories), local line/dependency counting, aggregation, HTML escaping, the end-to-end CLI and the desktop shell assets.
 
 ```text
 bin/cemetery.js       CLI
@@ -147,6 +153,7 @@ src/report.js         self-contained HTML report
 src/terminal.js       terminal summary
 desktop/main.cjs      Electron main process, folder picker, scan IPC, seals
 desktop/preload.cjs   narrow contextBridge API
+desktop/diagnostics.cjs read-only revival diagnostics
 desktop/app/          pixel cemetery scene, interactions and annual report
 desktop/app/assets/   graveyard background, tombstone sprites and props
 desktop/app/fonts/    bundled Fusion Pixel 12px (SIL OFL 1.1)

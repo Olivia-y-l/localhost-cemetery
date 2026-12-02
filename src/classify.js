@@ -48,22 +48,54 @@ export function decorate(project, { now = Date.now() } = {}) {
 }
 
 export function findDuplicates(projects) {
-  const groups = new Map();
-  for (const project of projects) {
-    const key = project.normalizedName;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(project);
-  }
-  const duplicates = new Map();
-  for (const [key, group] of groups) {
-    if (group.length < 2) continue;
-    for (const project of group) {
-      duplicates.set(project.path, {
-        key,
-        count: group.length,
-        others: group.filter((item) => item.path !== project.path).map((item) => item.name),
-      });
+  const signals = [
+    { key: (project) => project.normalizedName || '', label: '同名', weight: 1 },
+    { key: (project) => project.remoteKey || '', label: '同 remote', weight: 2 },
+    { key: (project) => project.rootHash || '', label: '同根提交', weight: 3 },
+  ];
+  const buckets = [];
+  for (const signal of signals) {
+    const groups = new Map();
+    for (const project of projects) {
+      const value = signal.key(project);
+      if (!value) continue;
+      if (!groups.has(value)) groups.set(value, []);
+      groups.get(value).push(project);
     }
+    for (const [key, group] of groups) {
+      if (group.length > 1) buckets.push({ ...signal, groupKey: key, group });
+    }
+  }
+
+  const found = new Map();
+  for (const bucket of buckets) {
+    for (const project of bucket.group) {
+      const existing = found.get(project.path) || {
+        key: `${bucket.label}:${bucket.groupKey}`,
+        count: 1,
+        others: new Set(),
+        reasons: new Set(),
+        score: 0,
+      };
+      for (const other of bucket.group) {
+        if (other.path !== project.path) existing.others.add(other.name);
+      }
+      existing.reasons.add(bucket.label);
+      existing.score = Math.max(existing.score, bucket.weight);
+      if (bucket.weight > 2) existing.key = `${bucket.label}:${bucket.groupKey}`;
+      found.set(project.path, existing);
+    }
+  }
+
+  const duplicates = new Map();
+  for (const [projectPath, item] of found) {
+    duplicates.set(projectPath, {
+      key: item.key,
+      count: item.others.size + 1,
+      others: [...item.others],
+      reasons: [...item.reasons],
+      confidence: item.score >= 3 ? 'high' : item.score >= 2 ? 'medium' : 'low',
+    });
   }
   return duplicates;
 }

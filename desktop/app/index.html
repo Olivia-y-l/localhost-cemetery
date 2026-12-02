@@ -75,6 +75,10 @@
           <span id="folderPath">未选择目录</span>
           <button id="folderBtn" type="button">选择目录</button>
         </div>
+        <div class="search-chip">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="searchInput" type="search" placeholder="搜索项目 / 标签 / 备注" autocomplete="off" aria-label="搜索项目" />
+        </div>
         <div class="zoom-box">
           <button id="zoomOut" type="button" aria-label="缩小">−</button>
           <button id="fitBtn" type="button" aria-label="适应窗口">FIT</button>
@@ -86,6 +90,7 @@
 
       <aside class="details" id="details" hidden>
         <button class="details-close" id="detailsClose" type="button" aria-label="关闭">×</button>
+        <button class="details-favorite" id="favoriteBtn" type="button" aria-label="收藏项目" title="收藏项目">☆</button>
         <div class="details-head">
           <div class="details-lang" id="detailsLang">JS</div>
           <div>
@@ -93,25 +98,48 @@
             <span class="details-status" id="detailsStatus">休眠</span>
           </div>
         </div>
-        <p class="details-desc" id="detailsDesc">最后一条提交</p>
-        <dl class="details-facts">
-          <div class="fact-row"><span class="fact-icon clock" aria-hidden="true"></span><div><dt>最后提交</dt><dd id="detailsLast">—</dd></div></div>
-          <div class="fact-row"><span class="fact-icon code" aria-hidden="true"></span><div><dt>代码规模</dt><dd id="detailsLoc">—</dd></div></div>
-          <div class="fact-row"><span class="fact-icon deps" aria-hidden="true"></span><div><dt>依赖数量</dt><dd id="detailsDeps">—</dd></div></div>
-          <div class="fact-row"><span class="fact-icon files" aria-hidden="true"></span><div><dt>提交 / 文件</dt><dd id="detailsCommits">—</dd></div></div>
-        </dl>
-        <div class="health">
-          <span>健康状态</span>
-          <strong id="detailsHealth">—</strong>
-          <p id="detailsHealthNote">—</p>
+        <div class="details-tabs" id="detailsTabs">
+          <button class="active" type="button" data-panel-tab="profile">档案</button>
+          <button type="button" data-panel-tab="timeline">时间线</button>
+          <button type="button" data-panel-tab="notes">标签与备注</button>
         </div>
-        <code class="details-path" id="detailsPath">—</code>
-        <div class="details-epitaph">
-          <span>墓志铭</span>
-          <p id="detailsEpitaph">“It worked on my machine.”</p>
+        <div class="details-panel" data-panel="profile">
+          <p class="details-desc" id="detailsDesc">最后一条提交</p>
+          <dl class="details-facts">
+            <div class="fact-row"><span class="fact-icon clock" aria-hidden="true"></span><div><dt>最后提交</dt><dd id="detailsLast">—</dd></div></div>
+            <div class="fact-row"><span class="fact-icon code" aria-hidden="true"></span><div><dt>代码规模</dt><dd id="detailsLoc">—</dd></div></div>
+            <div class="fact-row"><span class="fact-icon deps" aria-hidden="true"></span><div><dt>依赖数量</dt><dd id="detailsDeps">—</dd></div></div>
+            <div class="fact-row"><span class="fact-icon files" aria-hidden="true"></span><div><dt>提交 / 文件</dt><dd id="detailsCommits">—</dd></div></div>
+          </dl>
+          <div class="health">
+            <span>健康状态</span>
+            <strong id="detailsHealth">—</strong>
+            <p id="detailsHealthNote">—</p>
+          </div>
+          <code class="details-path" id="detailsPath">—</code>
+          <div class="details-epitaph">
+            <span>墓志铭</span>
+            <p id="detailsEpitaph">“It worked on my machine.”</p>
+          </div>
+        </div>
+        <div class="details-panel" data-panel="timeline" hidden>
+          <div class="activity-box">
+            <div class="activity-head"><span>最近 12 个月</span><em id="activityTotal">—</em></div>
+            <div class="activity-heat" id="detailsHeat"></div>
+            <div class="activity-months" id="detailsMonths"></div>
+            <div class="activity-milestones" id="detailsMilestones"></div>
+          </div>
+        </div>
+        <div class="details-panel" data-panel="notes" hidden>
+          <div class="details-meta">
+            <div class="meta-head"><span>标签</span><div class="tag-list" id="detailsTags"></div></div>
+            <input class="tag-input" id="tagInput" type="text" maxlength="24" placeholder="添加标签，回车保存" autocomplete="off" />
+            <label class="notes-box"><span>备注</span><textarea id="noteInput" rows="3" maxlength="8000" placeholder="为什么停在这里？"></textarea></label>
+          </div>
         </div>
         <div class="details-actions">
           <button id="revealBtn" class="primary" type="button">在文件夹中显示</button>
+          <button id="diagnoseBtn" class="secondary" type="button">复活诊断</button>
           <button id="sealBtn" class="secondary" type="button">封存</button>
         </div>
         <p class="details-note">只读扫描。不会删除或修改项目。</p>
@@ -141,6 +169,7 @@
         <button class="filter" data-status="missing" type="button"><i class="dot missing"></i>失联 <b id="filterMissing">0</b></button>
         <button class="filter" data-status="abandoned" type="button"><i class="dot abandoned"></i>待安息 <b id="filterAbandoned">0</b></button>
         <button class="filter" data-status="sealed" type="button"><i class="dot sealed"></i>封存 <b id="filterSealed">0</b></button>
+        <button class="filter" data-status="favorite" type="button"><i class="dot favorite"></i>收藏 <b id="filterFavorite">0</b></button>
       </div>
       <div class="bottom-actions">
         <button id="rescanBtn" class="rescan" type="button"><span>↻</span> 重新扫描</button>
@@ -157,6 +186,29 @@
       <p id="annualSummary">扫描后生成。</p>
       <div class="annual-grid" id="annualGrid"></div>
       <p class="annual-footnote">没有项目被删除。它们只是暂时不说话了。</p>
+    </div>
+  </dialog>
+
+  <dialog class="pixel-dialog" id="rootsDialog">
+    <div class="dialog-inner">
+      <button class="details-close" id="rootsClose" type="button" aria-label="关闭">×</button>
+      <span class="eyebrow">SCAN ROOTS</span>
+      <h2>扫描目录</h2>
+      <p class="dialog-note">可以同时管理多个本地开发目录。扫描只读，不会修改文件。</p>
+      <div class="roots-list" id="rootsList"></div>
+      <button class="primary dialog-action" id="addRootBtn" type="button">添加目录</button>
+    </div>
+  </dialog>
+
+  <dialog class="pixel-dialog" id="diagnoseDialog">
+    <div class="dialog-inner">
+      <button class="details-close" id="diagnoseClose" type="button" aria-label="关闭">×</button>
+      <span class="eyebrow">REVIVAL DIAGNOSTICS</span>
+      <h2 id="diagnoseTitle">复活诊断</h2>
+      <p class="dialog-path" id="diagnosePath">—</p>
+      <div class="diagnose-checks" id="diagnoseChecks"></div>
+      <div class="diagnose-commands" id="diagnoseCommands"></div>
+      <p class="dialog-note" id="diagnoseNote">只读诊断。不会安装依赖、不会修改文件、不会执行命令。</p>
     </div>
   </dialog>
 

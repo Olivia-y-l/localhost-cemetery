@@ -42,6 +42,13 @@ test('finds duplicate clusters without dropping projects', () => {
   assert.equal(duplicates.size, 2);
   assert.equal(duplicates.get('/tmp/app-final').count, 2);
   assert.ok(duplicates.get('/tmp/app-final').others.includes('app-final-2'));
+  assert.deepEqual(duplicates.get('/tmp/app-final').reasons, ['同名']);
+  const shared = findDuplicates([
+    project('one', 10, { remoteKey: 'github.com/a/shared' }),
+    project('two', 20, { remoteKey: 'github.com/a/shared' }),
+  ]);
+  assert.equal(shared.get('/tmp/one').confidence, 'medium');
+  assert.ok(shared.get('/tmp/one').reasons.includes('同 remote'));
 });
 
 test('aggregates counts, languages and extremes', () => {

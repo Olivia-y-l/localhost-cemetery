@@ -14,11 +14,13 @@ const els = {
   graves: $('graves'),
   folderPath: $('folderPath'),
   folderBtn: $('folderBtn'),
+  searchInput: $('searchInput'),
   zoomOut: $('zoomOut'),
   fitBtn: $('fitBtn'),
   zoomIn: $('zoomIn'),
   whisper: $('whisper'),
   details: $('details'),
+  detailsTabs: $('detailsTabs'),
   detailsClose: $('detailsClose'),
   detailsLang: $('detailsLang'),
   detailsName: $('detailsName'),
@@ -32,6 +34,14 @@ const els = {
   detailsHealthNote: $('detailsHealthNote'),
   detailsPath: $('detailsPath'),
   detailsEpitaph: $('detailsEpitaph'),
+  favoriteBtn: $('favoriteBtn'),
+  detailsTags: $('detailsTags'),
+  tagInput: $('tagInput'),
+  noteInput: $('noteInput'),
+  detailsHeat: $('detailsHeat'),
+  detailsMonths: $('detailsMonths'),
+  detailsMilestones: $('detailsMilestones'),
+  activityTotal: $('activityTotal'),
   panelCat: $('panelCat'),
   sceneExtension: $('sceneExtension'),
   revealBtn: $('revealBtn'),
@@ -47,6 +57,7 @@ const els = {
   filterMissing: $('filterMissing'),
   filterAbandoned: $('filterAbandoned'),
   filterSealed: $('filterSealed'),
+  filterFavorite: $('filterFavorite'),
   rescanBtn: $('rescanBtn'),
   settingsBtn: $('settingsBtn'),
   annualDialog: $('annualDialog'),
@@ -54,6 +65,18 @@ const els = {
   annualTitle: $('annualTitle'),
   annualSummary: $('annualSummary'),
   annualGrid: $('annualGrid'),
+  diagnoseBtn: $('diagnoseBtn'),
+  rootsDialog: $('rootsDialog'),
+  rootsClose: $('rootsClose'),
+  rootsList: $('rootsList'),
+  addRootBtn: $('addRootBtn'),
+  diagnoseDialog: $('diagnoseDialog'),
+  diagnoseClose: $('diagnoseClose'),
+  diagnoseTitle: $('diagnoseTitle'),
+  diagnosePath: $('diagnosePath'),
+  diagnoseChecks: $('diagnoseChecks'),
+  diagnoseCommands: $('diagnoseCommands'),
+  diagnoseNote: $('diagnoseNote'),
 };
 
 const WORLD_WIDTH = 1900;
@@ -151,11 +174,17 @@ const STONE_BY_LANGUAGE = {
 
 const state = {
   root: null,
+  roots: [],
   projects: [],
   sealed: new Set(),
   favorites: new Set(),
+  tags: {},
+  notes: {},
   selected: null,
   filter: 'all',
+  query: '',
+  noteTimer: null,
+  noteDirty: false,
   camera: { x: 0, y: 0, scale: 0.65 },
   worldHeight: 1200,
   positions: [],
@@ -176,7 +205,14 @@ function statusOf(project) {
 function uiProjects() {
   return state.projects.map((project) => {
     const uiStatus = statusOf(project);
-    return { ...project, uiStatus, uiMeta: STATUS[uiStatus] || STATUS.unknown || STATUS.unborn };
+    return {
+      ...project,
+      uiStatus,
+      uiMeta: STATUS[uiStatus] || STATUS.unknown || STATUS.unborn,
+      tags: state.tags[project.path] || [],
+      note: state.notes[project.path] || '',
+      favorite: state.favorites.has(project.path),
+    };
   });
 }
 
@@ -287,10 +323,17 @@ function setLoading(active) {
   els.emptyScanBtn.disabled = active;
 }
 
-function setFolderLabel(root) {
-  const label = root || (state.demo ? '演示数据 · 选择目录开始' : '未选择目录');
+function setFolderLabel(roots = state.roots) {
+  const list = Array.isArray(roots) ? roots.filter(Boolean) : roots ? [roots] : [];
+  const label = list.length
+    ? list.length === 1
+      ? list[0]
+      : `${list.length} 个目录 · ${list[0]}`
+    : state.demo
+      ? '演示数据 · 选择目录开始'
+      : '未选择目录';
   els.folderPath.textContent = label;
-  els.folderPath.title = root || '';
+  els.folderPath.title = list.join('\n');
 }
 
 function computeCounts(projects = uiProjects()) {
@@ -314,6 +357,7 @@ function updateStats(projects = uiProjects()) {
   setText(els.filterMissing, formatNumber(counts.missing));
   setText(els.filterAbandoned, formatNumber(counts.abandoned));
   setText(els.filterSealed, formatNumber(counts.sealed));
+  setText(els.filterFavorite, formatNumber(projects.filter((project) => state.favorites.has(project.path)).length));
 
   const year = new Date().getFullYear();
   const newOnes = state.projects.filter((project) => project.firstYear === year).length;
@@ -352,8 +396,23 @@ function computePositions(projects) {
   return { positions, maxY };
 }
 
+function matchesQuery(project) {
+  const query = state.query.trim().toLowerCase();
+  if (!query) return true;
+  return [
+    project.name,
+    project.path,
+    project.language,
+    project.subject,
+    project.note,
+    ...(project.tags || []),
+  ].filter(Boolean).join(' ').toLowerCase().includes(query);
+}
+
 function matchesFilter(project, filter = state.filter) {
-  return filter === 'all' || project.uiStatus === filter;
+  if (filter === 'all') return true;
+  if (filter === 'favorite') return state.favorites.has(project.path);
+  return project.uiStatus === filter;
 }
 
 function graveElement(project, position, index) {
@@ -497,7 +556,9 @@ function updateFilterButtons() {
   }
   for (const grave of els.graves.querySelectorAll('.grave')) {
     const project = uiProjects()[Number(grave.dataset.index)];
-    if (project) grave.classList.toggle('filtered', !matchesFilter(project));
+    if (!project) continue;
+    const visible = matchesFilter(project) && matchesQuery(project);
+    grave.classList.toggle('filtered', !visible);
   }
 }
 
@@ -589,9 +650,20 @@ function zoomAt(clientX, clientY, factor, markManual = true) {
   applyCamera();
 }
 
+function setDetailsTab(tab = 'profile') {
+  if (!els.detailsTabs) return;
+  for (const button of els.detailsTabs.querySelectorAll('button[data-panel-tab]')) {
+    button.classList.toggle('active', button.dataset.panelTab === tab);
+  }
+  for (const panel of els.details.querySelectorAll('.details-panel')) {
+    panel.hidden = panel.dataset.panel !== tab;
+  }
+}
+
 function selectProject(project, { whisper = true } = {}) {
   if (!project) return;
   const changed = state.selected !== project.path;
+  if (changed && state.noteDirty) saveNotes(els.noteInput.value);
   state.selected = project.path;
   for (const grave of els.graves.querySelectorAll('.grave')) {
     const index = Number(grave.dataset.index);
@@ -600,19 +672,199 @@ function selectProject(project, { whisper = true } = {}) {
   }
   updateDetails(project);
   els.details.hidden = false;
-  if (changed) els.details.scrollTop = 0;
+  if (changed) {
+    state.noteDirty = false;
+    els.details.scrollTop = 0;
+    setDetailsTab('profile');
+  }
   if (whisper) {
     showWhisper(`${project.name}：${project.subject || '最后一条提交已被风吹散。'}`, 4200);
   }
 }
 
 function closeDetails() {
+  if (state.noteDirty) saveNotes(els.noteInput.value);
   state.selected = null;
   els.details.hidden = true;
   for (const grave of els.graves.querySelectorAll('.grave.selected')) {
     grave.classList.remove('selected');
   }
   if (state.autoFit) requestAnimationFrame(fitView);
+}
+
+function escapeText(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (char) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[char]);
+}
+
+function lastMonths(count = 12) {
+  const now = new Date();
+  const result = [];
+  for (let offset = count - 1; offset >= 0; offset -= 1) {
+    const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    result.push({
+      key: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`,
+      label: `${date.getMonth() + 1}月`,
+    });
+  }
+  return result;
+}
+
+function renderActivity(project) {
+  if (!els.detailsHeat) return;
+  const months = lastMonths(12);
+  const counts = months.map((month) => Number(project.activity?.[month.key] || 0));
+  const max = Math.max(1, ...counts);
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  const activeMonths = counts.filter(Boolean).length;
+  els.detailsHeat.innerHTML = counts
+    .map((count, index) => {
+      const level = count === 0 ? 0 : Math.max(1, Math.ceil((count / max) * 4));
+      return `<span class="detail-heat level-${level}" title="${months[index].key} · ${count} 次提交"></span>`;
+    })
+    .join('');
+  if (els.detailsMonths) {
+    els.detailsMonths.innerHTML = months.map((month) => `<span>${month.label}</span>`).join('');
+  }
+  setText(els.activityTotal, total ? `近 12 个月 ${formatNumber(total)} 次提交` : '近 12 个月没有提交');
+  const milestones = [
+    ['第一次提交', project.firstCommitAt ? formatDate(project.firstCommitAt) : '—'],
+    ['最后提交', project.lastCommitAt ? formatDate(project.lastCommitAt) : '—'],
+    ['累计提交', `${formatNumber(project.commitCount || 0)} 次`],
+    ['活跃月份', `${activeMonths} / 12`],
+    ['README 待办', Number(project.todoCount) ? `${formatNumber(project.todoCount)} 项` : '没有'],
+  ];
+  if (els.detailsMilestones) {
+    els.detailsMilestones.innerHTML = milestones
+      .map(([label, value]) => `<div class="milestone"><span>${label}</span><b>${value}</b></div>`)
+      .join('');
+  }
+}
+
+function renderTags(project) {
+  if (!els.detailsTags) return;
+  const tags = state.tags[project.path] || project.tags || [];
+  els.detailsTags.innerHTML = tags.length
+    ? tags.map((tag) => `<button class="tag-chip" type="button" data-tag="${escapeText(tag)}">${escapeText(tag)} <span>×</span></button>`).join('')
+    : '<span class="tag-empty">无标签</span>';
+}
+
+function currentProject() {
+  return uiProjects().find((project) => project.path === state.selected);
+}
+
+async function toggleFavorite() {
+  const project = currentProject();
+  if (!project) return;
+  const favorite = !state.favorites.has(project.path);
+  if (favorite) state.favorites.add(project.path);
+  else state.favorites.delete(project.path);
+  if (!state.demo && window.cemetery) {
+    try {
+      const saved = await window.cemetery.favorite(project.path, favorite);
+      state.favorites = new Set(Array.isArray(saved) ? saved : []);
+    } catch (error) {
+      showToast(error?.message || '收藏状态保存失败');
+    }
+  }
+  updateDetails({ ...project, favorite });
+  updateStats();
+  updateFilterButtons();
+  if (!favorite && state.filter === 'favorite') closeDetails();
+  showToast(favorite ? `「${project.name}」已收藏。` : `「${project.name}」取消收藏。`);
+}
+
+async function persistMeta(meta) {
+  const project = currentProject();
+  if (!project) return;
+  if (state.demo || !window.cemetery) return;
+  try {
+    const saved = await window.cemetery.setMeta(project.path, meta);
+    if (Array.isArray(saved?.tags)) {
+      if (saved.tags.length) state.tags[project.path] = saved.tags;
+      else delete state.tags[project.path];
+    }
+    if (typeof saved?.notes === 'string') {
+      if (saved.notes.trim()) state.notes[project.path] = saved.notes;
+      else delete state.notes[project.path];
+    }
+  } catch (error) {
+    showToast(error?.message || '保存失败');
+  }
+}
+
+async function addTag() {
+  const project = currentProject();
+  if (!project || !els.tagInput) return;
+  const tag = els.tagInput.value.trim().slice(0, 24);
+  if (!tag) return;
+  const tags = [...new Set([...(project.tags || []), tag])].slice(0, 12);
+  state.tags[project.path] = tags;
+  els.tagInput.value = '';
+  updateDetails({ ...project, tags });
+  updateFilterButtons();
+  await persistMeta({ tags });
+}
+
+function removeTag(tag) {
+  const project = currentProject();
+  if (!project) return;
+  const tags = (project.tags || []).filter((item) => item !== tag);
+  if (tags.length) state.tags[project.path] = tags;
+  else delete state.tags[project.path];
+  updateDetails({ ...project, tags });
+  updateFilterButtons();
+  persistMeta({ tags });
+}
+
+function saveNotes(value) {
+  const project = currentProject();
+  if (!project) return;
+  const notes = String(value || '').slice(0, 8000);
+  if (notes.trim()) state.notes[project.path] = notes;
+  else delete state.notes[project.path];
+  state.noteDirty = false;
+  updateFilterButtons();
+  persistMeta({ notes });
+}
+
+function renderDiagnostics(result) {
+  els.diagnoseTitle.textContent = `${result.name || '项目'} · 复活诊断`;
+  els.diagnosePath.textContent = result.path || '';
+  els.diagnoseChecks.innerHTML = (result.checks || [])
+    .map((check) => `<div class="diagnose-check status-${escapeText(check.status)}"><span class="diagnose-state">${check.status === 'ok' ? '✓' : check.status === 'warn' ? '!' : '×'}</span><div><strong>${escapeText(check.label)}</strong><p>${escapeText(check.detail)}</p></div></div>`)
+    .join('');
+  els.diagnoseCommands.innerHTML = (result.commands || []).length
+    ? result.commands
+        .map((item) => `<div class="diagnose-command"><div><span>${escapeText(item.label)}</span><code>${escapeText(item.command)}</code></div><button type="button" data-command="${escapeText(item.command)}">复制</button></div>`)
+        .join('')
+    : '<p class="diagnose-empty">没有生成额外命令。先看上面的检查项。</p>';
+  setText(els.diagnoseNote, result.note || '只读诊断。不会执行命令。');
+}
+
+async function openDiagnostics() {
+  const project = currentProject();
+  if (!project) return;
+  if (state.demo || !window.cemetery) {
+    showToast('演示模式不能诊断本地项目。');
+    return;
+  }
+  els.diagnoseTitle.textContent = `${project.name} · 复活诊断`;
+  els.diagnosePath.textContent = project.path;
+  els.diagnoseChecks.innerHTML = '<p class="diagnose-empty">正在检查工作区、依赖、入口和 README...</p>';
+  els.diagnoseCommands.innerHTML = '';
+  els.diagnoseDialog.showModal();
+  try {
+    const result = await window.cemetery.diagnose(project.path);
+    renderDiagnostics({ ...result, name: project.name });
+  } catch (error) {
+    els.diagnoseChecks.innerHTML = `<p class="diagnose-empty">${escapeText(error?.message || '诊断失败')}</p>`;
+  }
+}
+
+function closeDiagnostics() {
+  if (els.diagnoseDialog.open) els.diagnoseDialog.close();
 }
 
 function updateDetails(project) {
@@ -629,7 +881,8 @@ function updateDetails(project) {
   else parts.push('没有留下最后的留言。');
   if (project.dirty) parts.push(`工作区还有 ${project.dirtyCount} 个未提交的改动。`);
   if (project.duplicates) {
-    parts.push(`这个名字还有 ${project.duplicates.count - 1} 个副本：${project.duplicates.others.join('、')}。`);
+    const reasons = Array.isArray(project.duplicates.reasons) ? project.duplicates.reasons.join('、') : '同名';
+    parts.push(`疑似重复（${reasons}），还有 ${project.duplicates.count - 1} 个：${project.duplicates.others.join('、')}。`);
   }
   setText(els.detailsDesc, parts.join(' '));
 
@@ -646,6 +899,17 @@ function updateDetails(project) {
   setText(els.sealBtn, statusOf(project) === 'sealed' ? '解封' : '封存');
   els.revealBtn.disabled = state.demo;
   els.revealBtn.title = state.demo ? '演示模式不能打开本地目录' : '在系统文件管理器中显示';
+  els.diagnoseBtn.disabled = state.demo;
+  els.diagnoseBtn.title = state.demo ? '演示模式不能诊断本地项目' : '只读检查 Git、依赖、入口和 README';
+  setText(els.favoriteBtn, state.favorites.has(project.path) ? '★' : '☆');
+  els.favoriteBtn.classList.toggle('active', state.favorites.has(project.path));
+  els.favoriteBtn.setAttribute('aria-pressed', state.favorites.has(project.path) ? 'true' : 'false');
+  renderTags(project);
+  if (els.tagInput && document.activeElement !== els.tagInput) els.tagInput.value = '';
+  if (els.noteInput && !state.noteDirty && document.activeElement !== els.noteInput) {
+    els.noteInput.value = state.notes[project.path] || '';
+  }
+  renderActivity(project);
 }
 
 async function pickFolder() {
@@ -660,7 +924,6 @@ async function pickFolder() {
   try {
     const root = await window.cemetery.pickFolder();
     if (!root) return;
-    setFolderLabel(root);
     await scanRoot(root);
   } catch (error) {
     showToast(error?.message || '选择目录失败');
@@ -669,7 +932,7 @@ async function pickFolder() {
 
 async function scanRoot(root) {
   if (state.scanning) return;
-  if (!root) {
+  if (root === undefined && !state.roots.length) {
     showToast('还没有选择目录。');
     return;
   }
@@ -705,12 +968,17 @@ async function scanRoot(root) {
 
 function applyScanData(data) {
   const projects = Array.isArray(data?.projects) ? data.projects : [];
-  state.root = data?.root || state.root;
+  state.roots = Array.isArray(data?.roots) ? data.roots : data?.root ? [data.root] : state.roots;
+  state.root = state.roots[0] || data?.root || state.root;
   state.projects = projects;
   if (Array.isArray(data?.sealed)) state.sealed = new Set(data.sealed);
   if (Array.isArray(data?.favorites)) state.favorites = new Set(data.favorites);
+  if (data?.tags && typeof data.tags === 'object') state.tags = data.tags;
+  if (data?.notes && typeof data.notes === 'object') state.notes = data.notes;
   state.filter = 'all';
-  setFolderLabel(state.root);
+  state.query = '';
+  if (els.searchInput) els.searchInput.value = '';
+  setFolderLabel(state.roots);
   setText(els.emptyState.querySelector('h2'), '这片墓地还没有墓碑');
   setText(els.emptyState.querySelector('p'), '选择一个本地目录，扫描里面的 Git 仓库。');
   document.title = state.root ? `Localhost Cemetery — ${state.root}` : 'Localhost Cemetery';
@@ -721,11 +989,11 @@ async function rescan() {
     showToast('演示模式：这里的数据不会变。选择真实目录开始扫墓。');
     return;
   }
-  if (!state.root) {
+  if (!state.roots.length) {
     await pickFolder();
     return;
   }
-  await scanRoot(state.root);
+  await scanRoot();
 }
 
 async function toggleSeal() {
@@ -831,16 +1099,63 @@ function applyFilter(filter) {
   state.filter = filter;
   updateFilterButtons();
   const selected = uiProjects().find((project) => project.path === state.selected);
-  if (selected && !matchesFilter(selected)) closeDetails();
+  if (selected && (!matchesFilter(selected) || !matchesQuery(selected))) closeDetails();
   const counts = computeCounts();
   if (filter === 'all') showWhisper(`整片墓地：${counts.all} 块墓碑。`);
   else if (filter === 'sealed') showWhisper('封存区。你亲手按下静音键的那些项目。');
+  else if (filter === 'favorite') showWhisper(`收藏夹：${state.favorites.size} 个项目。`);
   else showWhisper(`正在看 ${STATUS[filter]?.label || filter} 的墓碑，共 ${counts[filter] || 0} 块。`);
+}
+
+function renderRoots() {
+  if (!els.rootsList) return;
+  if (!state.roots.length) {
+    els.rootsList.innerHTML = '<p class="diagnose-empty">还没有扫描目录。</p>';
+    return;
+  }
+  els.rootsList.innerHTML = state.roots
+    .map((root) => `<div class="root-row"><code>${escapeText(root)}</code><button type="button" class="remove-root" data-root="${escapeText(root)}">移除</button></div>`)
+    .join('');
+}
+
+function openRootsDialog() {
+  if (state.demo) {
+    showToast('演示模式没有可管理的本地目录。');
+    return;
+  }
+  renderRoots();
+  els.rootsDialog.showModal();
+}
+
+function closeRootsDialog() {
+  if (els.rootsDialog.open) els.rootsDialog.close();
+}
+
+async function removeRoot(root) {
+  if (!window.cemetery) return;
+  try {
+    state.roots = await window.cemetery.removeRoot(root);
+    state.root = state.roots[0] || null;
+    if (!state.roots.length) {
+      state.projects = [];
+      state.selected = null;
+      state.sealed = new Set();
+      renderCemetery();
+      setFolderLabel([]);
+      els.emptyState.hidden = false;
+      renderRoots();
+      return;
+    }
+    renderRoots();
+    await scanRoot();
+  } catch (error) {
+    showToast(error?.message || '移除目录失败');
+  }
 }
 
 function wireEvents() {
   els.folderBtn.addEventListener('click', pickFolder);
-  els.settingsBtn.addEventListener('click', pickFolder);
+  els.settingsBtn.addEventListener('click', openRootsDialog);
   els.emptyScanBtn.addEventListener('click', pickFolder);
   els.rescanBtn.addEventListener('click', rescan);
   els.detailsClose.addEventListener('click', closeDetails);
@@ -854,6 +1169,71 @@ function wireEvents() {
   els.annualDialog.addEventListener('cancel', (event) => {
     event.preventDefault();
     closeAnnual();
+  });
+  els.searchInput.addEventListener('input', () => {
+    state.query = els.searchInput.value;
+    updateFilterButtons();
+    const selected = currentProject();
+    if (selected && (!matchesFilter(selected) || !matchesQuery(selected))) closeDetails();
+  });
+  els.favoriteBtn.addEventListener('click', toggleFavorite);
+  els.detailsTabs.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-panel-tab]');
+    if (button) setDetailsTab(button.dataset.panelTab);
+  });
+  els.tagInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      addTag();
+    }
+  });
+  els.detailsTags.addEventListener('click', (event) => {
+    const chip = event.target.closest('.tag-chip');
+    if (chip) removeTag(chip.dataset.tag);
+  });
+  els.noteInput.addEventListener('input', () => {
+    state.noteDirty = true;
+    clearTimeout(state.noteTimer);
+    state.noteTimer = setTimeout(() => saveNotes(els.noteInput.value), 550);
+  });
+  els.noteInput.addEventListener('blur', () => {
+    clearTimeout(state.noteTimer);
+    saveNotes(els.noteInput.value);
+  });
+  els.rootsClose.addEventListener('click', closeRootsDialog);
+  els.rootsDialog.addEventListener('click', (event) => {
+    if (event.target === els.rootsDialog) closeRootsDialog();
+  });
+  els.rootsDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeRootsDialog();
+  });
+  els.addRootBtn.addEventListener('click', async () => {
+    await pickFolder();
+    renderRoots();
+  });
+  els.rootsList.addEventListener('click', async (event) => {
+    const button = event.target.closest('.remove-root');
+    if (button) await removeRoot(button.dataset.root);
+  });
+  els.diagnoseBtn.addEventListener('click', openDiagnostics);
+  els.diagnoseClose.addEventListener('click', closeDiagnostics);
+  els.diagnoseDialog.addEventListener('click', (event) => {
+    if (event.target === els.diagnoseDialog) closeDiagnostics();
+  });
+  els.diagnoseDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeDiagnostics();
+  });
+  els.diagnoseCommands.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-command]');
+    if (!button) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.command);
+      showToast('命令已复制。');
+    } catch {
+      showToast('复制失败，请手动选择命令。');
+    }
   });
 
   els.filters.addEventListener('click', (event) => {
@@ -881,7 +1261,7 @@ function wireEvents() {
   let drag = null;
   els.viewport.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    if (event.target.closest('button, .details, .folder-chip, .zoom-box, dialog')) return;
+    if (event.target.closest('button, .details, .folder-chip, .zoom-box, .search-chip, dialog')) return;
     drag = {
       id: event.pointerId,
       startX: event.clientX,
@@ -927,7 +1307,7 @@ function wireEvents() {
   }, { passive: false });
 
   els.viewport.addEventListener('dblclick', (event) => {
-    if (event.target.closest('button, .details, .folder-chip, .zoom-box')) return;
+    if (event.target.closest('button, .details, .folder-chip, .zoom-box, .search-chip')) return;
     fitView();
   });
 
@@ -1006,6 +1386,15 @@ function makeDemoProjects() {
 
   return raw.map((item) => {
     const lastAt = item.days == null ? null : now - item.days * day;
+    const activity = {};
+    const seed = hashText(item.name);
+    for (let offset = 11; offset >= 0; offset -= 1) {
+      const date = new Date();
+      date.setDate(1);
+      date.setMonth(date.getMonth() - offset);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      if ((seed + offset * 7) % 5 !== 0 && item.commits) activity[key] = Math.max(0, Math.round(item.commits / 14) + ((seed + offset) % 5));
+    }
     const firstAt = item.first == null ? null : now - item.first * day;
     let status = 'unborn';
     if (item.days != null) {
@@ -1040,6 +1429,8 @@ function makeDemoProjects() {
       hasTests: item.commits > 0,
       truncated: false,
       scannedAt: now,
+      activity,
+      todoCount: item.commits ? (seed % 5) : 0,
       status,
       statusLabel: STATUS[status].label,
       statusDescription: '',
@@ -1081,10 +1472,15 @@ async function init() {
     const saved = await bridge.getState();
     if (Array.isArray(saved?.sealed)) state.sealed = new Set(saved.sealed);
     if (Array.isArray(saved?.favorites)) state.favorites = new Set(saved.favorites);
-    if (saved?.root) {
-      state.root = saved.root;
-      setFolderLabel(saved.root);
-      await scanRoot(saved.root);
+    if (Array.isArray(saved?.tags)) state.tags = {};
+    if (saved?.tags && typeof saved.tags === 'object') state.tags = saved.tags;
+    if (saved?.notes && typeof saved.notes === 'object') state.notes = saved.notes;
+    if (Array.isArray(saved?.roots)) state.roots = saved.roots;
+    else if (saved?.root) state.roots = [saved.root];
+    if (state.roots.length) {
+      state.root = state.roots[0];
+      setFolderLabel(state.roots);
+      await scanRoot();
     } else {
       setFolderLabel(null);
       renderCemetery();

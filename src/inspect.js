@@ -139,6 +139,7 @@ export function inspectRepo(path, { now = Date.now() } = {}) {
   const commitCount = Number(commitCountRaw) || 0;
 
   let firstAt = null;
+  let rootHash = null;
   if (commitCount > 0) {
     const roots = (git(path, ['rev-list', '--max-parents=0', 'HEAD']) || '')
       .split('\n')
@@ -148,6 +149,7 @@ export function inspectRepo(path, { now = Date.now() } = {}) {
       .filter((time) => Number.isFinite(time) && time > 0);
     if (times.length) firstAt = Math.min(...times) * 1000;
     if (!firstAt) firstAt = lastAt;
+    rootHash = roots.sort()[0] || null;
   }
 
   const branch = git(path, ['rev-parse', '--abbrev-ref', 'HEAD']);
@@ -159,6 +161,7 @@ export function inspectRepo(path, { now = Date.now() } = {}) {
   const languages = new Map();
   let sizeBytes = 0;
   let readme = false;
+  let readmePath = null;
   let loc = 0;
   let locReadBytes = 0;
   let locEstimated = false;
@@ -168,7 +171,10 @@ export function inspectRepo(path, { now = Date.now() } = {}) {
   for (const file of files) {
     sizeBytes += file.size;
     const base = basename(file.path).toLowerCase();
-    if (base.startsWith('readme')) readme = true;
+    if (base.startsWith('readme')) {
+      readme = true;
+      readmePath = readmePath || file.path;
+    }
     const ext = file.ext.slice(1);
     const language = LANGUAGES[ext];
     if (language) languages.set(language, (languages.get(language) || 0) + 1);
@@ -194,6 +200,10 @@ export function inspectRepo(path, { now = Date.now() } = {}) {
 
   const ranked = [...languages.entries()].sort((a, b) => b[1] - a[1]);
   const language = ranked[0]?.[0] || (manifests[0]?.ecosystem ?? 'Unknown');
+  const readmeText = readmePath ? (() => {
+    try { return readFileSync(readmePath, 'utf8').slice(0, 200_000); } catch { return ''; }
+  })() : '';
+  const todoCount = (readmeText.match(/^\s*(?:[-*+]\s+)?\[ \]\s+/gm) || []).length;
 
   return {
     path,
@@ -204,6 +214,8 @@ export function inspectRepo(path, { now = Date.now() } = {}) {
     lastCommitAt: lastAt,
     lastCommitIso: lastIso,
     lastHash,
+    rootHash,
+    remoteKey: remote ? remote.toLowerCase().replace(/\.git$/, '').replace(/\/$/, '') : null,
     subject: lastSubject,
     activity: countActivity(path, now),
     commitCount,
@@ -219,6 +231,7 @@ export function inspectRepo(path, { now = Date.now() } = {}) {
     languages: ranked.slice(0, 5).map(([name, count]) => ({ name, count })),
     manifests,
     hasReadme: readme,
+    todoCount,
     hasTests: Boolean(packageJson?.scripts?.test),
     truncated,
     scannedAt: now,

@@ -26,7 +26,7 @@ test('desktop shell loads local assets and exposes the cemetery controls', () =>
   assert.doesNotMatch(html, /type="module"/);
   assert.match(css, /@font-face/);
   assert.match(css, /\.stone-art/);
-  for (const id of ['graves', 'details', 'statTotal', 'filterSealed', 'annualDialog', 'folderBtn']) {
+  for (const id of ['graves', 'details', 'statTotal', 'filterSealed', 'filterFavorite', 'annualDialog', 'folderBtn', 'searchInput', 'detailsTabs', 'noteInput', 'diagnoseDialog', 'rootsDialog']) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
   assert.match(css, /\.grave\s*\{/);
