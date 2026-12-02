@@ -320,8 +320,10 @@ function graveElement(project, position, index) {
   const pill = element('span', 'status-pill', meta.label);
   face.append(chip, name, age, pill);
   frame.append(face);
+  const side = element('span', 'stone-side');
+  const base = element('span', 'grave-base');
   const deco = element('span', 'grave-deco');
-  button.append(frame, deco);
+  button.append(side, frame, base, deco);
   return button;
 }
 
